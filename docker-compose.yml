@@ -1,0 +1,13 @@
+services:
+  weeklyreport:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATA_DIR: /data
+      LISTEN_ADDR: :3000
+    volumes:
+      - weeklyreport-data:/data
+    restart: unless-stopped
+volumes:
+  weeklyreport-data:

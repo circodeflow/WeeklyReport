@@ -1,0 +1,22 @@
+# Runtime data and secrets
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+/bin/
+/coverage*
+# Frontend build and local tooling
+web/node_modules/
+web/package-lock.json
+web/dist/
+web/tsconfig.tsbuildinfo
+web/test-results/
+web/playwright-report/
+web/.local-context/
+web/.hiui-design-cache/
+.agents/
+# Local browser evidence
+artifacts/

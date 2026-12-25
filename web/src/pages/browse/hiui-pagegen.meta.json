@@ -1,0 +1,869 @@
+{
+  "schemaVersion": "hiui-pagegen.meta.v1",
+  "sourceSkill": "hiui-design",
+  "command": "generate-page-from-brief",
+  "contractVersion": "page-types.manifest.json#generationContract",
+  "pageType": "table-stat",
+  "pageTypeLabel": "数据统计表",
+  "copyMode": "direct-copy",
+  "generationPath": {
+    "id": "standard-template-direct-output",
+    "label": "标准模板直出",
+    "category": "template-direct-output",
+    "reason": "The official template already covers the page shape, so generation can remain inside managed business-slot replacement."
+  },
+  "workflow": {
+    "kind": "typical-template",
+    "defaultFlow": "official-template-copy-and-replace-business-slots",
+    "replaceBusinessSlotsByDefault": true,
+    "generatorMode": "direct-copy",
+    "contentGenerationMode": "business-slot-replacement",
+    "defaultAuthoringPath": "",
+    "templateUsageMode": "official-template-copy",
+    "requiredModuleSet": [],
+    "fixedRegions": [],
+    "referenceModules": [],
+    "description": "",
+    "manualRefactorOwners": [],
+    "sectionLayoutSemantics": {},
+    "chartLayoutPlanningRequired": false,
+    "chartReusePolicy": "",
+    "stopAutoReplacementReason": ""
+  },
+  "mode": "host-integration",
+  "baseTemplatePath": "examples/host-integration/src/pages/table-stat.tsx",
+  "requiredShell": "StatListPageFrame",
+  "businessSlots": [
+    "title",
+    "queryFields",
+    "tableFields",
+    "searchPlaceholder",
+    "overviewRequest",
+    "listRequest",
+    "headerActions",
+    "mockData"
+  ],
+  "forbiddenTokens": [
+    "hi-v4-",
+    "--hi-v4-",
+    "withQueryFilterFieldDefaults",
+    "showLabel={true}",
+    "PageHeader + QueryFilter + Table",
+    "min-height: 100vh",
+    "overflow-y: auto"
+  ],
+  "requestedBusiness": {
+    "title": "周报浏览",
+    "routePath": "/admin/reports",
+    "feedbackVariantId": "",
+    "rawDest": "src/pages/browse",
+    "targetBusinessPath": "src/pages/browse",
+    "defaultBusinessPageDir": "src/pages",
+    "detailSections": [],
+    "detailSectionsSource": "",
+    "parentFlowContract": null
+  },
+  "outputTargetEvidence": {
+    "selectedSource": "generation-target-policy",
+    "rawDest": "src/pages/browse",
+    "targetBusinessPathSource": "raw-dest",
+    "derivedDefaultBusinessPageDir": "src/pages",
+    "projectHostContractDefaultBusinessPageDir": "",
+    "navigationContractDerivedDir": "",
+    "relatedPagePath": "",
+    "relatedPageAccepted": false,
+    "relatedPageDir": "",
+    "relatedPageSource": "",
+    "relatedPageRejectedReasons": [],
+    "implicitFeatureBaseDir": "",
+    "policyDefaultBusinessPageDir": "src/pages"
+  },
+  "inputMode": {
+    "id": "page-prompt",
+    "label": "页面提示词",
+    "evidenceType": "structured-intent"
+  },
+  "confirmationPolicy": {
+    "mode": "",
+    "requiresChatConfirmation": false,
+    "confirmedPageFamily": "",
+    "confirmedPageType": "",
+    "finalPromptAvailable": false
+  },
+  "confirmedDesignRestoreInput": null,
+  "pageFamilyContract": {
+    "id": "typical-page",
+    "label": "典型页面",
+    "supportsBusinessSlotReplacement": true,
+    "supportsLocalAdjustment": true,
+    "supportedAdaptationModes": [
+      "family-default",
+      "local-adjustment"
+    ],
+    "independentWorkflowCategory": "rule-driven-workflow",
+    "legacyRefactorContractMode": "none",
+    "workflowManifestPath": "",
+    "archetypeManifestPath": "",
+    "coordinationPatternManifestPath": "",
+    "description": "Typical pages default to official-template business-slot replacement, and may use controlled local adjustment when the base shell still remains dominant."
+  },
+  "migrationInvariantContract": null,
+  "analyticsRefactorContract": null,
+  "analyticsRefactorViewModel": null,
+  "pageAdjustmentContract": null,
+  "pageAdjustmentDecision": {
+    "status": "not-requested",
+    "supported": true,
+    "source": "",
+    "contract": null,
+    "specPath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/docs/generation/page-variant-contract.json",
+    "specVersion": 2,
+    "validation": {
+      "status": "not-requested",
+      "violations": []
+    }
+  },
+  "pageAdjustmentExecution": {
+    "status": "not-requested",
+    "mode": "not-requested",
+    "transformType": "none",
+    "supportedRegions": [],
+    "selectedRegion": "",
+    "message": "No pageAdjustmentContract was provided."
+  },
+  "pageRelationDecision": {
+    "kind": "publish-unit",
+    "confidence": "high",
+    "reason": "An explicit standalone publish signal was provided through routePath, exposeName, or a Module Federation navigation contract, so this page should be treated as an independently publishable unit.",
+    "evidence": [
+      "route-path:admin/reports",
+      "no-expose-name"
+    ]
+  },
+  "publishDeliveryDecision": {
+    "kind": "parent-flow-only",
+    "reason": "No independent publish delivery contract was proven for this page.",
+    "evidence": [
+      "fallback:no-independent-publish-contract"
+    ],
+    "pageRelationKind": "publish-unit",
+    "hostExecutionAdapterKind": ""
+  },
+  "deliveryReadiness": "ready",
+  "contentReadiness": "ready",
+  "contentSourcePath": "src/pages/browse/index.tsx",
+  "styleDeliveryDecision": {
+    "owner": "project-entry",
+    "mode": "project-entry-shell",
+    "proofSource": [
+      "navigation-mount-action:app-entry-path"
+    ],
+    "styleImportPath": "src/components/hiui-design-runtime/styles.css",
+    "effectiveEntryPath": "src/main.tsx",
+    "verifiedBy": [
+      "project-entry-style-import"
+    ],
+    "reason": "The project app entry is the confirmed delivery owner for this flow, so it should carry the managed runtime styles once.",
+    "pageRelationKind": "publish-unit",
+    "hostExecutionAdapterKind": ""
+  },
+  "navigationMountDecision": {
+    "existingBusinessNavigation": "business-routes-registry",
+    "mountPointStatus": "confirmed",
+    "mountPointKind": "existing-route-registry",
+    "mountPointConfirmed": true,
+    "action": "attach-existing",
+    "selectedMountSource": "navigation-evidence",
+    "navigationEvidence": [
+      {
+        "kind": "route-registry-file",
+        "path": "src/business-shell/routes.tsx"
+      },
+      {
+        "kind": "formal-shell-file",
+        "path": "src/business-shell/app-frame.tsx"
+      },
+      {
+        "kind": "useRoutes",
+        "path": "src/main.tsx"
+      }
+    ],
+    "businessEntryEvidence": [],
+    "formalShellMigration": {
+      "status": "not-needed",
+      "required": false,
+      "kind": "certified-existing-shell",
+      "blockingMode": "none",
+      "reason": "Existing formal shell src/business-shell/app-frame.tsx already matches the managed host-shell certification contract.",
+      "targetShellPath": "src/business-shell/app-frame.tsx",
+      "targetCorePath": "src/business-shell/app-frame-core.tsx",
+      "targetHostResetPath": "src/business-shell/host-reset.css",
+      "preferredExtension": ".tsx",
+      "referenceAppFrameCorePath": "examples/host-integration/src/app-frame-core.tsx",
+      "managedHostImportSource": "local-managed-runtime/host",
+      "recommendedStrategy": "",
+      "recommendedSteps": [],
+      "evidence": [
+        "stable-formal-shell-marker",
+        "official-managed-host-core-import",
+        "official-managed-host-core-contract",
+        "marker-with-official-host-core-import"
+      ]
+    },
+    "routeRegistryPath": "src/business-shell/routes.tsx",
+    "menuRegistryPath": "src/business-shell/routes.tsx",
+    "routeRegistryKind": "business-routes-registry",
+    "routeRegistryStatus": "auto-append-supported",
+    "routeRegistryAutoMountSupported": true,
+    "routeRegistrySupportReason": "Existing navigation registry src/business-shell/routes.tsx exposes export const businessRoutes = [...], so hiui-design can append the generated page automatically.",
+    "formalShellPath": "src/business-shell/app-frame.tsx",
+    "businessEntryPath": "",
+    "businessEntryKind": "",
+    "backRoutePath": "",
+    "backTitle": "",
+    "backName": "",
+    "implicitFeatureBaseDir": "",
+    "implicitFeatureEntryPattern": "",
+    "implicitFeatureEntryFileName": "",
+    "implicitFeatureEntryExtension": "",
+    "shellCertification": "certified-existing",
+    "shellCertificationEvidence": [
+      "stable-formal-shell-marker",
+      "official-managed-host-core-import",
+      "official-managed-host-core-contract",
+      "marker-with-official-host-core-import"
+    ],
+    "shellSource": "existing-business-shell",
+    "reason": "Existing project navigation registry was confirmed; mount the page there before writing page code."
+  },
+  "navigationMountAction": {
+    "action": "append-existing-registry",
+    "targetShellPath": "src/business-shell/app-frame.tsx",
+    "targetRegistryPath": "src/business-shell/routes.tsx",
+    "targetEntryPath": "",
+    "targetEntryKind": "",
+    "appEntryPath": "src/main.tsx",
+    "pageRoutePath": "admin/reports",
+    "menuTitle": "周报浏览",
+    "mustDoBeforePageCode": true,
+    "selectedMountSource": "navigation-evidence",
+    "reason": "Append the page to the confirmed existing navigation registry at src/business-shell/routes.tsx before writing page code."
+  },
+  "parentFlowPatchStatus": "not-applicable",
+  "manualPatchSuggestion": null,
+  "backNavigationStrategy": "",
+  "hostExecutionAdapter": null,
+  "mfPublishEntryPath": "",
+  "mfPublishEntryManaged": false,
+  "mfPublishEntryShellStyles": false,
+  "mfExposeTargetPath": "",
+  "mfExposeUsesManagedPublishEntry": false,
+  "managedMfPublishEntry": {
+    "required": false,
+    "path": "",
+    "fileName": "",
+    "importsShellStyles": false,
+    "importsReactCompatPatch": false,
+    "appEntryPath": ""
+  },
+  "hostShellDecision": {
+    "status": "reuse-existing-formal-navigation",
+    "materializationStrategy": "none",
+    "baseHostTemplatePath": "examples/host-integration/src/app-frame-core.tsx",
+    "managedHostImportSource": "local-managed-runtime/host",
+    "managedHostExportName": "TypicalPageAppFrame",
+    "officialHostSourceStatus": "ready",
+    "officialHostSourceReason": "Official host-shell core sources are present in the hiui-design skill and can be materialized into the first formal business shell.",
+    "officialHostSourceRequiredFiles": [
+      "examples/host-integration/src/app-frame-core.tsx",
+      "examples/host-integration/src/host-shell-localization.ts",
+      "examples/host-integration/src/route-base-path.ts",
+      "examples/host-integration/src/components/layout/layout-content-context.tsx",
+      "examples/host-integration/src/components/layout/page-header-portal.tsx",
+      "examples/host-integration/src/components/layout/typical-page-host.tsx"
+    ],
+    "officialHostSourceMissingFiles": [],
+    "targetShellDir": "src/business-shell",
+    "targetShellPath": "src/business-shell/app-frame.tsx",
+    "targetRegistryPath": "src/business-shell/routes.tsx",
+    "preferredExtension": ".tsx",
+    "shellCertification": "certified-existing",
+    "shellCertificationEvidence": [
+      "stable-formal-shell-marker",
+      "official-managed-host-core-import",
+      "official-managed-host-core-contract",
+      "marker-with-official-host-core-import"
+    ],
+    "formalShellMigration": {
+      "status": "not-needed",
+      "required": false,
+      "kind": "certified-existing-shell",
+      "blockingMode": "none",
+      "reason": "Existing formal shell src/business-shell/app-frame.tsx already matches the managed host-shell certification contract.",
+      "targetShellPath": "src/business-shell/app-frame.tsx",
+      "targetCorePath": "src/business-shell/app-frame-core.tsx",
+      "targetHostResetPath": "src/business-shell/host-reset.css",
+      "preferredExtension": ".tsx",
+      "referenceAppFrameCorePath": "examples/host-integration/src/app-frame-core.tsx",
+      "managedHostImportSource": "local-managed-runtime/host",
+      "recommendedStrategy": "",
+      "recommendedSteps": [],
+      "evidence": [
+        "stable-formal-shell-marker",
+        "official-managed-host-core-import",
+        "official-managed-host-core-contract",
+        "marker-with-official-host-core-import"
+      ]
+    },
+    "migrationStatus": "not-needed",
+    "migrationRequired": false,
+    "migrationKind": "certified-existing-shell",
+    "migrationReason": "Existing formal shell src/business-shell/app-frame.tsx already matches the managed host-shell certification contract.",
+    "migrationBlockingMode": "none",
+    "migrationTargetShellPath": "src/business-shell/app-frame.tsx",
+    "migrationTargetCorePath": "src/business-shell/app-frame-core.tsx",
+    "migrationTargetHostResetPath": "src/business-shell/host-reset.css",
+    "migrationReferenceAppFrameCorePath": "examples/host-integration/src/app-frame-core.tsx",
+    "migrationRecommendedSteps": [],
+    "sourceAppFramePath": "src/business-shell/app-frame.tsx",
+    "mustUseThinWrapper": true,
+    "mustNotPrecreateShell": false,
+    "mustKeepPreviewRouteTreeIsolated": true,
+    "mustKeepFormalHostShellThinWrapper": true,
+    "allowedReplacements": [],
+    "lockedRegions": [
+      "LayoutContentProvider",
+      "TypicalPageHostBridge",
+      "headerRef / footerRef / titleTextRef",
+      "Layout / Sider / SideMenu / FloatMenuContainer shell grammar",
+      "styles.root / sider / siderBody / sideMenuWrapper / main / headerSlot / outlet / footerSlot"
+    ],
+    "forbiddenPatterns": [
+      "custom left-nav reassembly",
+      "rewriting the host height chain",
+      "folding preview routes into formal business routes",
+      "adding min-height: 100vh patches to repair formal host height",
+      "adding extra overflow-y:auto wrappers around the host outlet"
+    ],
+    "firstPageRegistration": {
+      "title": "周报浏览",
+      "routePath": "admin/reports",
+      "targetBusinessPath": "src/pages/browse"
+    }
+  },
+  "businessSlotPlan": {
+    "status": "generic",
+    "source": "generic-page-type-plan",
+    "semanticReadiness": {
+      "status": "review-required",
+      "ready": true,
+      "blockedBy": [],
+      "warningBy": [
+        "generic-business-slot-plan"
+      ],
+      "reason": "Current page is using generic page-type business semantics. Writing can continue, but the generated business fields and mock data should be reviewed before delivery.",
+      "recommendedAction": "review-generated-business-semantics",
+      "requiresReview": true
+    },
+    "mustReplaceAllowedBusinessSlots": true,
+    "allowedSlots": [],
+    "replacementTheme": "generic-business",
+    "title": "周报浏览",
+    "searchPlaceholder": "",
+    "queryFields": [],
+    "tableFields": [],
+    "overviewMetrics": [],
+    "mockDataTheme": {},
+    "forbiddenVisibleResiduals": []
+  },
+  "businessSlotSemanticReadiness": {
+    "status": "review-required",
+    "ready": true,
+    "blockedBy": [],
+    "warningBy": [
+      "generic-business-slot-plan"
+    ],
+    "reason": "Current page is using generic page-type business semantics. Writing can continue, but the generated business fields and mock data should be reviewed before delivery.",
+    "recommendedAction": "review-generated-business-semantics",
+    "requiresReview": true
+  },
+  "artifactSummary": {
+    "totalFiles": 10,
+    "classes": [
+      "business-mock-data",
+      "business-page-source",
+      "page-localization-support",
+      "page-owned-support",
+      "page-style",
+      "page-support"
+    ],
+    "countsByClass": {
+      "page-support": 3,
+      "page-owned-support": 3,
+      "business-mock-data": 1,
+      "business-page-source": 1,
+      "page-localization-support": 1,
+      "page-style": 1
+    },
+    "businessSemanticArtifactClasses": [
+      "business-page-source",
+      "business-mock-data"
+    ],
+    "businessSemanticArtifactCount": 2
+  },
+  "plannedArtifactSummary": {
+    "totalFiles": 128,
+    "classes": [
+      "business-mock-data",
+      "business-page-source",
+      "managed-runtime",
+      "page-localization-support",
+      "page-owned-support",
+      "page-style",
+      "page-support"
+    ],
+    "countsByClass": {
+      "page-support": 3,
+      "page-owned-support": 3,
+      "business-mock-data": 1,
+      "business-page-source": 1,
+      "page-localization-support": 1,
+      "page-style": 1,
+      "managed-runtime": 118
+    },
+    "businessSemanticArtifactClasses": [
+      "business-page-source",
+      "business-mock-data"
+    ],
+    "businessSemanticArtifactCount": 2,
+    "countsByCategory": {
+      "managedRuntime": 118
+    }
+  },
+  "managedRuntimeWriteSummary": {
+    "plannedFileCount": 118,
+    "writtenFileCount": 0,
+    "skippedIdenticalFileCount": 118
+  },
+  "artifactWritePlan": {
+    "status": "all-artifacts-writable",
+    "canWrite": true,
+    "reason": "",
+    "blockedBy": [],
+    "writableFiles": [
+      {
+        "sourcePath": "hiui-design:generated-formal-business-registry-append",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/business-shell/routes.tsx",
+        "artifactClass": "page-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": true,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 1392,
+        "contentDigest": "99e04b388ff1738ac1ebeb653b249e3c2cc8b7409e8d80d7823b6eafde43af5c"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/components/hiui-design-runtime/page-owned-mount-support/index.tsx",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/page-owned-mount-support/index.tsx",
+        "artifactClass": "page-owned-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 9582,
+        "contentDigest": "166497c2ec749c5be88441e5b72277ed35e2f0f1b8e6280f4f8f3c58a231168c"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/components/hiui-design-runtime/page-owned-mount-support/index.module.scss",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/page-owned-mount-support/index.module.scss",
+        "artifactClass": "page-owned-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 3657,
+        "contentDigest": "f7a16f03c0e5805463149b7486ac6c6796abec1f01a3a9caa1e83748895230ab"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/components/hiui-design-runtime/page-owned-mount-support/shared-header-node.ts",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/page-owned-mount-support/shared-header-node.ts",
+        "artifactClass": "page-owned-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 3904,
+        "contentDigest": "2bb05218b9f2080b908496daae8c2b3e9db0ca4ad1afa60fdc63bfc593dd06a5"
+      },
+      {
+        "sourcePath": "hiui-design:generated-page-local-mock-module",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/mock.ts",
+        "artifactClass": "business-mock-data",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 3099,
+        "contentDigest": "f5cf757739c12ee936396b4c9276de336bdbdc7a3653a03d0c08280dcb36f7c1"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/pages/table-stat.tsx",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/index.tsx",
+        "artifactClass": "business-page-source",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 5566,
+        "contentDigest": "939d95a24e64cf4c04618ed77f18fb4e35fc3af0633e2c46dc3485b81ee03c93"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/runtime/analytics-primitives/index.tsx",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/runtime/analytics-primitives/index.tsx",
+        "artifactClass": "page-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": true,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 6841,
+        "contentDigest": "72ba55bf037a15eee8a476da3a78d1df167abbab6d58f853726f50a641f51d74"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/pages/data-visualization/request-utils.ts",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/data-visualization/request-utils.ts",
+        "artifactClass": "page-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 1422,
+        "contentDigest": "4a9798647144d2c4a2fb40ebeca3ab4939c0c77fc0891767d76f39b337bcfa75"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/pages/page-localization.ts",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/page-localization.ts",
+        "artifactClass": "page-localization-support",
+        "writeStatus": "",
+        "allowManagedOverwrite": false,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 3096,
+        "contentDigest": "9a1e7bb4a1bd85b35f931496854405dd75cfa11df63994beff6a14a8d73ef063"
+      },
+      {
+        "sourcePath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/examples/host-integration/src/runtime/analytics-primitives/index.module.scss",
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/runtime/analytics-primitives/index.module.scss",
+        "artifactClass": "page-style",
+        "writeStatus": "",
+        "allowManagedOverwrite": true,
+        "isManagedLocalRuntimeAsset": false,
+        "contentTrackedAtGeneration": true,
+        "contentLength": 6290,
+        "contentDigest": "082c058d7a89cc30ea94551d35ff50b145ad7c6d5d314facbe3048ed969fbbec"
+      }
+    ],
+    "blockedFiles": [],
+    "writableArtifactSummary": {
+      "totalFiles": 10,
+      "classes": [
+        "business-mock-data",
+        "business-page-source",
+        "page-localization-support",
+        "page-owned-support",
+        "page-style",
+        "page-support"
+      ],
+      "countsByClass": {
+        "page-support": 3,
+        "page-owned-support": 3,
+        "business-mock-data": 1,
+        "business-page-source": 1,
+        "page-localization-support": 1,
+        "page-style": 1
+      },
+      "businessSemanticArtifactClasses": [
+        "business-page-source",
+        "business-mock-data"
+      ],
+      "businessSemanticArtifactCount": 2
+    },
+    "blockedArtifactSummary": {
+      "totalFiles": 0,
+      "classes": [],
+      "countsByClass": {},
+      "businessSemanticArtifactClasses": [
+        "business-page-source",
+        "business-mock-data"
+      ],
+      "businessSemanticArtifactCount": 0
+    }
+  },
+  "projectCheckSelection": {
+    "strategy": "business-artifacts-written",
+    "selectedProfile": "auto",
+    "shouldRun": true,
+    "reason": "Business-bearing page artifacts were written, so the next engineering verification should prefer the local auto project-check profile."
+  },
+  "readinessSummary": {
+    "generationReady": {
+      "status": "ready-with-review",
+      "reason": "Current page is using generic page-type business semantics. Writing can continue, but the generated business fields and mock data should be reviewed before delivery."
+    },
+    "engineeringReady": {
+      "status": "pending-project-check",
+      "reason": "Business-bearing page artifacts were written, so the next engineering verification should prefer the local auto project-check profile.",
+      "selectedProjectCheckProfile": "auto"
+    },
+    "runtimeReady": {
+      "status": "baseline-ready",
+      "reason": ""
+    }
+  },
+  "shellCertification": "certified-existing",
+  "shellCertificationEvidence": [
+    "stable-formal-shell-marker",
+    "official-managed-host-core-import",
+    "official-managed-host-core-contract",
+    "marker-with-official-host-core-import"
+  ],
+  "slotBoundaryCheck": {
+    "status": "pass",
+    "allowedSlots": [
+      "title",
+      "queryFields",
+      "tableFields",
+      "searchPlaceholder",
+      "statSection",
+      "extra",
+      "tableProps"
+    ],
+    "forbiddenSlots": [
+      "children",
+      "customWhiteBody",
+      "customMainScroll",
+      "persistentBusinessNotice"
+    ]
+  },
+  "coverageDecision": {
+    "status": "covered-by-typical-page",
+    "pageType": "table-stat",
+    "matchedManifestPath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/docs/generation/page-types.manifest.json",
+    "managedRegions": [
+      "header",
+      "whiteBody",
+      "stat-section",
+      "query-filter",
+      "table",
+      "pagination"
+    ],
+    "businessSlots": [
+      "title",
+      "queryFields",
+      "tableFields",
+      "searchPlaceholder",
+      "overviewRequest",
+      "listRequest",
+      "headerActions",
+      "mockData"
+    ],
+    "coveredRegions": [
+      "header",
+      "whiteBody",
+      "stat-section",
+      "query-filter",
+      "table",
+      "pagination"
+    ],
+    "uncoveredUi": [],
+    "escapeHatches": [],
+    "unexpectedStructures": [],
+    "adjustmentHandling": "template-only",
+    "stopReason": "",
+    "approvedBypass": null,
+    "managedByTemplate": true,
+    "hasManagedCoverageContract": true,
+    "evidence": [
+      "baseTemplatePath:examples/host-integration/src/pages/table-stat.tsx",
+      "requiredShell:StatListPageFrame"
+    ],
+    "pageTypeId": "table-stat",
+    "requiredDecisions": {
+      "componentDecision": false,
+      "tokenDecision": false
+    }
+  },
+  "requiredDecisions": {
+    "componentDecision": false,
+    "tokenDecision": false
+  },
+  "hostImportPolicy": {
+    "contextPath": "/home/phoenix/circodeflow/WeeklyReport/web/.local-context/hiui-design/.context.jsonc",
+    "hiui5Components": "hiui5",
+    "typicalPageShells": "local-managed-runtime",
+    "icons": "@hi-ui/icons",
+    "allowedVisualImportSources": [
+      "hiui5",
+      "local-managed-runtime",
+      "local-managed-runtime/pro-list-page",
+      "local-managed-runtime/pro-stat-page",
+      "local-managed-runtime/pro-table-page",
+      "local-managed-runtime/pro-detail-page",
+      "local-managed-runtime/pro-edit-page",
+      "local-managed-runtime/pro-form-drawer",
+      "local-managed-runtime/pro-detail-drawer",
+      "local-managed-runtime/pro-tree-split-page",
+      "local-managed-runtime/host",
+      "@hi-ui/icons",
+      "@hi-ui/schema-core"
+    ],
+    "templateInternalAllowedVisualImportSources": [
+      "@hi-ui/query-filter"
+    ],
+    "forbiddenNewVisualImports": [
+      "@hi-ui/hiui",
+      "@hi-ui/tag",
+      "@hi-ui/button",
+      "@hi-ui/table",
+      "@hi-ui/pagination",
+      "@hi-ui/input",
+      "@hi-ui/select",
+      "@hi-ui/date-picker"
+    ]
+  },
+  "resolvedHostGenerationContract": {
+    "status": "ready",
+    "scope": "new-generated-pages-and-support-files-only",
+    "affectsExistingPages": false,
+    "visualImportMode": "hiui5-root",
+    "visualImportSource": "hiui5",
+    "visualSplitAliasMap": {},
+    "visualRewritePlan": {
+      "status": "not-needed",
+      "rootImportSource": "hiui5",
+      "rewrites": []
+    },
+    "fieldMapProviderMode": "official-shell-import",
+    "fieldMapProviderCompatibility": {
+      "enabled": false,
+      "strategy": "official-shell-import",
+      "reason": "Current host does not match the managed high-risk legacy Module Federation downgrade profile; keep the official shell import.",
+      "supportFile": null,
+      "evidence": []
+    },
+    "hookImportMode": "project-default",
+    "hookImportName": "usePersistFn",
+    "hookImportSource": "ahooks",
+    "hookRewritePlan": {
+      "status": "not-needed",
+      "supportFileImports": [
+        {
+          "symbolName": "usePersistFn",
+          "importKind": "named",
+          "importSource": "ahooks"
+        },
+        {
+          "symbolName": "TextArea",
+          "sourcePackage": "@hi-ui/textarea",
+          "importKind": "default",
+          "importSource": "@hi-ui/textarea"
+        }
+      ]
+    },
+    "highRiskLegacyModuleFederationHost": false,
+    "evidence": [
+      "react-vite-custom-layout",
+      "medium",
+      "legacy-hiui-runtime",
+      "mixed-hiui-runtime"
+    ],
+    "reasons": [
+      "Current host does not match the managed high-risk legacy Module Federation profile. Keep the clean-host default contract for new generated pages.",
+      "Existing legacy project pages remain untouched; the contract applies only to new hiui-design generated pages and generated local support files."
+    ]
+  },
+  "visualImportModeApplied": "hiui5-root",
+  "hookImportModeApplied": "not-applicable",
+  "scope": "new-generated-pages-and-support-files-only",
+  "generationGuidance": {
+    "guidanceDoc": "docs/generation/ai-page-generation-guidance.md",
+    "defaultFlow": "coverage-first-light-flow",
+    "enforceDangerousProps": true,
+    "enforceForbiddenSlots": true,
+    "enforceVisualTokens": true,
+    "enforceSemanticComponents": true,
+    "enforceImportSourcePolicy": true
+  },
+  "certifiedImplementationPolicy": {
+    "boundary": "shared-runtime-baseline",
+    "notes": [
+      "React 19 compatibility for table/tree/list page families belongs to the shared runtime baseline, not to page-level JSX workarounds.",
+      "If rc-resize-observer, react-resize-detector, or similar runtime warnings appear, fix the dependency baseline before patching page source.",
+      "For high-risk legacy Module Federation hosts, hiui-design may auto-materialize a page-local minimal field-map-provider.tsx that mirrors the official field map contract while cutting the package-root import chain."
+    ]
+  },
+  "fieldMapProviderCompatibility": {
+    "enabled": false,
+    "strategy": "official-shell-import",
+    "reason": "Current host does not match the managed high-risk legacy Module Federation downgrade profile; keep the official shell import.",
+    "supportFile": null,
+    "evidence": []
+  },
+  "regionOwnershipCheck": {
+    "status": "pass",
+    "lockedRegions": [
+      "StatListPageFrame shell chain",
+      "ProListPageProvider + TypicalPageFieldMapProvider provider order",
+      "QueryFilter contained/no-label defaults",
+      "table white-card height chain"
+    ]
+  },
+  "layoutChainCheck": {
+    "status": "pass",
+    "requiresFlexMinHeightChain": true,
+    "rootMustAvoidViewportHeightHack": true,
+    "whiteBodyMustFillRemainingHeight": true
+  },
+  "businessNoticeCheck": {
+    "status": "pass",
+    "persistentBusinessNoticeAllowed": false
+  },
+  "templatePass": {
+    "status": "pass",
+    "reasons": []
+  },
+  "engineeringPass": {
+    "status": "pass",
+    "reasons": []
+  },
+  "navigationFlowPass": {
+    "status": "pass",
+    "reasons": []
+  },
+  "businessSemanticPass": {
+    "status": "placeholder",
+    "reasons": [
+      "Current page is using generic page-type business semantics. Writing can continue, but the generated business fields and mock data should be reviewed before delivery.",
+      "placeholder business content was detected in index.tsx"
+    ],
+    "placeholderSignals": [
+      {
+        "destPath": "/home/phoenix/circodeflow/WeeklyReport/web/src/pages/browse/index.tsx",
+        "pattern": "\\bmock\\b"
+      }
+    ]
+  },
+  "technicalPass": {
+    "status": "pass",
+    "reasons": []
+  },
+  "businessPass": {
+    "status": "fail",
+    "reasons": [
+      "Current page is using generic page-type business semantics. Writing can continue, but the generated business fields and mock data should be reviewed before delivery.",
+      "placeholder business content was detected in index.tsx"
+    ]
+  },
+  "generatedAt": "2026-12-25T08:51:40.658Z",
+  "validatedAt": "2026-12-25T08:51:40.658Z",
+  "note": "Lightweight provenance marker for AI and human review; current source files and manifest remain authoritative."
+}

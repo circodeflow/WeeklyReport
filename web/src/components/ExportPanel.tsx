@@ -4,11 +4,11 @@ import {api,post} from '../api/client'
 import {ErrorBox,Empty,weekOf} from './shared'
 import type {Filter,Job,Preview,User} from '../types'
 const kinds=[['all_year','全部人员 · 年度'],['users_year','选中人员 · 年度'],['all_week','全部人员 · 单周'],['users_week','选中人员 · 单周'],['custom','自定义人员与周次范围']]
-export default function ExportPanel({open,onClose,users,selected,start}:{open:boolean;onClose:()=>void;users:User[];selected:number[];start:string}){
- const [kind,setKind]=useState(selected.length?'users_year':'all_year');const [year,setYear]=useState(weekOf(start).year)
+export default function ExportPanel({open,onClose,users,selected,start,initialYear,preferWeek}:{initialYear?:number;preferWeek?:boolean;open:boolean;onClose:()=>void;users:User[];selected:number[];start:string}){
+ const [kind,setKind]=useState(selected.length?'users_year':'all_year');const [year,setYear]=useState(initialYear??weekOf(start).year)
  const [from,setFrom]=useState(start);const [to,setTo]=useState(start);const [ids,setIDs]=useState(selected)
  const [preview,setPreview]=useState<Preview>();const [jobs,setJobs]=useState<Job[]>([]);const [error,setError]=useState('');const [busy,setBusy]=useState(false)
- useEffect(()=>{if(open){setIDs(selected);setFrom(start);setTo(start);setKind(selected.length?'users_year':'all_year');setPreview(undefined);setError('')}},[open])
+ useEffect(()=>{if(open){setIDs(selected);setFrom(start);setTo(start);setKind(preferWeek?(selected.length?'users_week':'all_week'):(selected.length?'users_year':'all_year'));setPreview(undefined);setError('')}},[open])
  useEffect(()=>{if(!open)return;let alive=true;const refresh=()=>api<Job[]>('/admin/exports').then(v=>{if(alive)setJobs(v)}).catch(e=>{if(alive)setError(e.message)});refresh();const timer=setInterval(refresh,2000);return()=>{alive=false;clearInterval(timer)}},[open])
  const filter:Filter={kind,year,start:from,end:to,user_ids:ids}
  async function inspect(){setBusy(true);setError('');try{setPreview(await post<Preview>('/admin/exports/preview',filter))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}

@@ -1,0 +1,361 @@
+.wr-reader,
+.wr-directory {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.wr-reader {
+  container-type: inline-size;
+}
+.wr-reader button,
+.wr-directory button {
+  font-family: inherit;
+}
+.wr-tree,
+.wr-feed {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d8dfed transparent;
+}
+.wr-search {
+  padding: 18px 8px 14px;
+}
+.wr-tree {
+  padding: 0 0 16px;
+}
+.wr-tree button,
+.wr-stats button,
+.wr-mobile {
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: #47546b;
+  padding: 7px 9px;
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wr-tree button:hover,
+.wr-tree .chosen,
+.wr-leaf button[aria-current='true'] {
+  background: #edf3ff;
+  border-radius: 6px;
+  color: #2459df;
+}
+.wr-all,
+.wr-branch,
+.wr-leaf,
+.wr-select,
+.wr-select label {
+  display: flex;
+  align-items: center;
+}
+.wr-tree .wr-all {
+  width: 100%;
+  font-weight: 600;
+  padding: 10px;
+}
+.wr-tree .wr-all span,
+.wr-tree small {
+  margin-left: auto;
+  font-size: 12px;
+  color: #727e94;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.wr-branch {
+  margin-top: 5px;
+}
+.wr-branch button:first-child {
+  padding: 10px 5px;
+}
+.wr-branch button + button,
+.wr-leaf button {
+  flex: 1;
+  justify-content: space-between;
+}
+.wr-branch button + button {
+  padding-left: 3px;
+}
+.wr-leaf {
+  padding-left: 22px;
+  gap: 3px;
+}
+.wr-leaf input {
+  flex-shrink: 0;
+}
+.wr-leaf i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #39a682;
+  flex-shrink: 0;
+}
+.wr-select {
+  padding: 12px 6px;
+  border-top: 1px solid #ebeff5;
+  min-height: 53px;
+  font-size: 12px;
+  justify-content: space-between;
+}
+.wr-select label {
+  gap: 5px;
+}
+.wr-controls {
+  padding: 16px 22px;
+  display: grid;
+  gap: 14px;
+  border-bottom: 1px solid #e8edf5;
+}
+.wr-line,
+.wr-stats,
+.wr-group-title,
+.wr-article header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wr-line,
+.wr-group-title {
+  justify-content: space-between;
+}
+.wr-line .segmented button {
+  padding: 5px 12px;
+  font-size: 13px;
+  color: #586680;
+  white-space: nowrap;
+}
+.wr-line .segmented .active {
+  color: #2459df;
+}
+.wr-stats {
+  gap: 5px;
+}
+.wr-stats button {
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: #67738a;
+}
+.wr-stats b {
+  font-size: 15px;
+  color: #273956;
+}
+.wr-stats button[aria-pressed='true'],
+.wr-stats button:hover {
+  background: #edf3ff;
+  color: #2459df;
+}
+.wr-stats button:nth-child(2) b {
+  color: #198060;
+}
+.wr-stats button:last-child b {
+  color: #ac650d;
+}
+.wr-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f6f8fc;
+  padding: 10px 24px;
+  min-height: 44px;
+  border-bottom: 1px solid #edf0f5;
+}
+.wr-group-title strong {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.wr-group-title span,
+.wr-stamp {
+  color: #707d92;
+  font-size: 12px;
+}
+.wr-missing {
+  padding: 9px 0;
+  margin: 0 24px;
+  color: #915f1c;
+  font-size: 12px;
+  border-bottom: 1px dashed #e8edf5;
+}
+.wr-missing summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.wr-missing div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 12px 0;
+}
+.wr-missing span {
+  padding: 4px 10px;
+  background: #fff7ec;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.wr-article {
+  margin: 0 24px;
+  padding: 22px 0 26px;
+  scroll-margin-top: 44px;
+  overflow-wrap: anywhere;
+}
+.wr-article + .wr-article {
+  border-top: 1px solid #e6ebf2;
+}
+.wr-article header strong {
+  font-size: 16px;
+  color: #223453;
+}
+.wr-article header button {
+  margin-left: auto;
+}
+.wr-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 16px;
+}
+.wr-columns.single {
+  grid-template-columns: 1fr;
+}
+.wr-columns section {
+  min-width: 0;
+}
+.wr-columns section + section {
+  border-left: 1px solid #e9edf4;
+  padding-left: 24px;
+}
+.wr-columns h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4163a9;
+}
+.wr-columns section + section h4 {
+  color: #247c72;
+}
+.wr-columns .markdown {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #35435a;
+}
+.wr-columns .markdown > :first-child {
+  margin-top: 0;
+}
+.wr-columns .markdown > :last-child {
+  margin-bottom: 0;
+}
+.wr-columns .markdown :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.wr-columns .markdown li + li {
+  margin-top: 5px;
+}
+.wr-columns .markdown :is(h1, h2, h3) {
+  font-size: 16px;
+}
+.wr-reader .wr-mobile,
+.wr-mask {
+  display: none;
+}
+@container (max-width: 730px) {
+  .wr-columns {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .wr-columns section + section {
+    border: 0;
+    padding: 0;
+  }
+  .wr-controls {
+    padding: 12px;
+    gap: 10px;
+  }
+  .wr-article {
+    margin: 0 16px;
+  }
+  .wr-line,
+  .wr-article header {
+    gap: 6px;
+  }
+  .wr-line .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .wr-line .segmented button {
+    padding: 4px 7px;
+  }
+
+  .wr-controls .week-title span {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .wr-browser .pro-tree-split-page {
+    position: relative;
+  }
+  .wr-browser [role='separator'],
+  .wr-browser div:has(> .wr-directory) {
+    display: none;
+  }
+  .wr-reader .wr-mobile {
+    display: flex;
+  }
+  .wr-browser.directory-open div:has(> .wr-directory) {
+    display: flex;
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 4;
+    background: white;
+    max-width: 90%;
+    box-shadow: 4px 0 24px #24374815;
+  }
+  .wr-browser .wr-mask {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #17284b33;
+    border: 0;
+    z-index: 3;
+  }
+}
+.wr-search {
+  display: grid;
+  gap: 8px;
+}
+.wr-line .week-nav {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+@container (max-width: 440px) {
+  .wr-line .week-nav {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .wr-line .week-title {
+    padding-inline: 2px;
+  }
+  .wr-line .week-title svg {
+    display: none;
+  }
+  .wr-line .segmented button {
+    padding-inline: 6px;
+  }
+  .wr-controls .wr-stats {
+    gap: 0;
+  }
+  .wr-controls .wr-stats button {
+    padding-inline: 4px;
+  }
+}

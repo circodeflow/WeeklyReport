@@ -8,6 +8,7 @@ type TreeSplitPageFrameProps = {
     tableFields: FieldConfigType[];
     searchPlaceholder: string;
     leftPane: ReactNode;
+    rightPane?: ReactNode;
     defaultLeftWidth?: number;
     minLeftWidth?: number;
     maxLeftWidth?: number;

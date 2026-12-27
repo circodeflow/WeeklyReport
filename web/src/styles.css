@@ -177,3 +177,5 @@ h3{font-size:16px;font-weight:600}
 .dep-row small,.dep-row span{font-weight:400;color:#68738a}
 .dep-people{margin-top:32px}
 .dep-people h3{margin:0}
+.week-nav > .hi-v5-date-picker{width:auto;flex:0 0 auto}
+.week-nav > button[aria-label]{min-width:32px;width:32px;padding:0}

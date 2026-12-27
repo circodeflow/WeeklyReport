@@ -23,6 +23,7 @@ function Z({
   tableFields: v,
   searchPlaceholder: u,
   leftPane: d,
+  rightPane,
   defaultLeftWidth: C = 200,
   minLeftWidth: g = 120,
   maxLeftWidth: b = 560,
@@ -84,7 +85,7 @@ function Z({
           onMouseDown: D
         }
       ),
-      /* @__PURE__ */ S("div", { className: t.rightColumn, children: [
+      /* @__PURE__ */ S("div", { className: t.rightColumn, children: rightPane ?? [
         /* @__PURE__ */ e("div", { className: t.filterContainer, children: /* @__PURE__ */ e(Q, { searchPlaceholder: u }) }),
         /* @__PURE__ */ e("div", { ref: M, className: t.tableContainer, children: /* @__PURE__ */ e(
           _,

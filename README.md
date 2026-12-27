@@ -1,42 +1,64 @@
 # WeeklyReport
 
-前后端一体的团队周报系统。前端使用 React + 小米 HIUI，后端使用 Go + Gin，数据存储使用 SQLite。
+WeeklyReport 帮助团队按周记录进展和计划。员工可以用 Markdown 填写和补交周报，管理员可以按部门连续阅读、查看个人历史、对照上周计划与本周进展，并将周报批量导出到 NAS。
 
-## 开发
+## 用 Docker Compose 部署
 
-需要 Go 1.25、Bun 1.4 和 Node.js。
+准备一台安装了 Docker 和 Compose v2 的 Linux/amd64 主机。只需下载 [docker-compose.yml](docker-compose.yml)，无需克隆仓库或本地编译。应用内置 SQLite，未配置 NAS 也能填报和浏览。
 
-```bash
-make dev-api
-make dev-web
-```
-
-打开 <http://localhost:5173>。空数据库首次访问会进入初始化向导，首位用户自动成为管理员。
-
-## 生产部署
+**首次启动前，请将访问范围限制在可信网络内。** 首个完成初始化的人会成为管理员，之后其他人可以自行注册员工账号。
 
 ```bash
-docker compose up -d --build
+mkdir weeklyreport && cd weeklyreport
+curl -fsSLO https://raw.githubusercontent.com/circodeflow/WeeklyReport/main/docker-compose.yml
+docker compose up -d
 ```
 
-应用默认监听 `3000`，数据和加密密钥保存在 `/data`。请同时备份 `weekly-report.db` 和 `secret.key`。
+打开 <http://localhost:3000> 创建管理员账号。远程部署时，将 `localhost` 换成服务器地址。如果页面无法打开，运行 `docker compose logs --tail=100 weeklyreport` 查看启动日志。
 
-管理员可在系统设置中配置 SMB3 NAS。导出任务会在 NAS 下创建独立批次目录，其中包含 Excel、`reports.jsonl` 和 `manifest.json`。`manifest.json` 最后写入，Agent 可据此判断批次完整。
+### 调整端口和镜像版本
 
-## 发布到 GHCR
+Compose 默认从 [GHCR](https://github.com/circodeflow/WeeklyReport/pkgs/container/weeklyreport) 拉取 `v0.1.0`，对外提供端口 `3000`。如需调整，在部署目录创建或编辑 `.env`，例如将访问端口改为 `8080`。
 
-推送 Git 标签后，GitHub Actions 会用仓库根目录的 Dockerfile 构建包含前后端的 Linux/amd64 镜像，并通过内置的 `GITHUB_TOKEN` 发布到 GHCR。标签建议使用 `v1.2.3` 这样的 Docker 兼容名称，避免特殊字符被转换后发生重名。工作流不会额外生成 `latest` 标签。
+```dotenv
+WEEKLYREPORT_PORT=8080
+WEEKLYREPORT_VERSION=v0.1.0
+```
+
+保存后执行 `docker compose up -d`，再访问 <http://localhost:8080>。
+
+## 团队开始使用
+
+1. **管理员配置团队**。在「系统设置」中添加部门，再邀请成员访问部署地址自行注册。新成员默认为员工，管理员可调整成员归属和权限。
+2. **员工填写周报**。在「我的周报」中填写本周进展和下周计划。填写人固定为本人，部门可按周选填。系统按北京时间定位本周，周一至周日为一周，跨年按 ISO 周所属年份统计。点击周次可以补填过去的周报。**提交后无法修改或删除，请先核对内容。**
+3. **管理员浏览周报**。在「周报浏览」选择周次，通过左侧目录跳转到部门或个人，查看未提交名单。切换到「跨周对照」可核对计划完成情况，切换到按人阅读可回顾个人全年记录。
+
+### 导出周报到 NAS
+
+管理员在「系统设置」中配置 SMB3 共享、导出路径和文件名模板，再到「周报浏览」选择周次、年度或人员并导出。每批导出会创建独立目录，包含 Excel、供自动分析的 `reports.jsonl` 和清单 `manifest.json`。清单最后写入，自动处理程序可等它出现后再读取该批数据。
+
+## 备份与升级
+
+管理员可以在「系统设置」中将 SQLite 数据库直接下载到浏览器，无需连接 NAS。**迁移或完整备份时还要保留加密密钥 `secret.key`**，否则将无法解密已保存的 NAS 凭据。
+
+应用将数据库和密钥存放在容器的 `/data`，对应命名卷 `weeklyreport-data`。可在原部署目录执行以下命令，停服复制整个数据目录。请将备份保存在受限位置。
 
 ```bash
-git tag v1.2.3
-git push origin v1.2.3
+backup="./backup-$(date +%Y%m%d-%H%M%S)"
+mkdir -m 700 "$backup"
+docker compose stop weeklyreport
+docker compose cp weeklyreport:/data/. "$backup/"
+docker compose start weeklyreport
 ```
 
-工作流成功后可执行 `docker pull ghcr.io/circodeflow/weeklyreport:v1.2.3`。如果包为私有，拉取前需先登录 GHCR 并具有该包的读取权限。
+升级前先备份，再将 `.env` 中的 `WEEKLYREPORT_VERSION` 设为已发布的目标版本，在原部署目录执行以下命令。
 
-## 约束
+```bash
+docker compose pull
+docker compose up -d
+docker compose ps
+```
 
-- 周次使用北京时间 `Asia/Shanghai` 和 ISO 周。
-- 周报提交后不可修改或删除。
-- 员工注册默认是员工权限，管理员可以调整权限。
-- 数据库备份直接下载到管理员浏览器。
+从旧版源码构建方式迁移时，请先在原目录替换 Compose 文件，保持项目名不变以复用原数据卷。**不要执行 `docker compose down -v`，该命令会删除数据卷。**
+
+[开发与维护文档](docs/maintenance.md)

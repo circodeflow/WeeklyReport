@@ -1,5 +1,5 @@
-import {useState,type ReactNode} from 'react'
-import {Button,Modal} from '@hi-ui/hiui'
+import {type ReactNode} from 'react'
+import {Button,DatePicker} from '@hi-ui/hiui'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {CalendarDays,CheckCircle2,Inbox,AlertCircle} from 'lucide-react'
@@ -12,6 +12,38 @@ export function ReportContent({report}:{report:Report}){return <article classNam
 export function addWeek(start:string,offset:number){const d=new Date(start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset*7);return d.toISOString().slice(0,10)}
 export function weekOf(start:string):Week{const d=new Date(start+'T12:00:00Z');const end=new Date(d);end.setUTCDate(end.getUTCDate()+6);d.setUTCDate(d.getUTCDate()+3);const year=d.getUTCFullYear();const jan=new Date(Date.UTC(year,0,4));const first=new Date(jan);first.setUTCDate(jan.getUTCDate()-((jan.getUTCDay()+6)%7));const week=1+Math.round((new Date(start+'T00:00:00Z').getTime()-first.getTime())/604800000);return {year,week,start,end:end.toISOString().slice(0,10)}}
 export function WeekNav({start,current,onChange}:{start:string;current:string;onChange:(s:string)=>void}){
- const [date,setDate]=useState('');const [open,setOpen]=useState(false);const w=weekOf(start)
- return <div className="week-nav"><Button aria-label="上一周" onClick={()=>onChange(addWeek(start,-1))}>‹</Button><button className="week-title" onClick={()=>setOpen(true)}><CalendarDays size={18}/><strong>{w.year} 年第 {w.week} 周</strong><span>{start.slice(5)} — {w.end.slice(5)}</span></button><Button aria-label="下一周" disabled={start>=current} onClick={()=>onChange(addWeek(start,1))}>›</Button><Button appearance="link" onClick={()=>onChange(current)}>回到本周</Button><Modal title="定位到指定周" visible={open} onCancel={()=>setOpen(false)} onConfirm={()=>{if(date){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));onChange(d.toISOString().slice(0,10));setOpen(false)}}}><label className="field">选择该周内任意日期<input type="date" value={date} max={weekOf(current).end} onChange={e=>setDate(e.target.value)}/></label></Modal></div>
+  const w = weekOf(start)
+  return (
+    <div className="week-nav">
+      <Button aria-label="上一周" onClick={() => onChange(addWeek(start, -1))}>‹</Button>
+      <DatePicker
+        type="week"
+        weekOffset={1}
+        value={start}
+        clearable={false}
+        needConfirm={false}
+        maxDate={new Date(weekOf(current).end + 'T23:59:59')}
+        cellRender={cell => {
+          if (!cell.weekNum) return String(cell.text || cell.value).padStart(2, '0')
+          // HIUI's default week numbering can differ from ISO at New Year.
+          return cell.type === 'disabled' ? '' : cell.weekStartDate?.isoWeek()
+        }}
+        format={date => date.clone().startOf('isoWeek').format('YYYY-MM-DD')}
+        onChange={(_, monday) => {
+          if (typeof monday === 'string' && monday && monday <= current && monday !== start) {
+            onChange(monday)
+          }
+        }}
+        customRender={
+          <button type="button" className="week-title" aria-haspopup="dialog">
+            <CalendarDays size={18}/>
+            <strong>{w.year} 年第 {w.week} 周</strong>
+            <span>{start.slice(5)} — {w.end.slice(5)}</span>
+          </button>
+        }
+      />
+      <Button aria-label="下一周" disabled={start >= current} onClick={() => onChange(addWeek(start, 1))}>›</Button>
+      <Button appearance="link" onClick={() => onChange(current)}>回到本周</Button>
+    </div>
+  )
 }

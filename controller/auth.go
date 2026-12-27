@@ -73,10 +73,15 @@ func (h Handler) createUser(c *gin.Context, setup bool) {
 		} else if n == 0 {
 			return errors.New("uninitialized")
 		}
+		if e := model.CheckDepartment(tx, u.Department); e != nil {
+			return e
+		}
 		return tx.Create(&u).Error
 	})
 	if err != nil {
 		switch {
+		case errors.Is(err, model.ErrDepartment):
+			fail(c, 400, err.Error())
 		case err.Error() == "initialized":
 			fail(c, 409, "系统已完成初始化")
 		case err.Error() == "uninitialized":

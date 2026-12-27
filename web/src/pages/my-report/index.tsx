@@ -1,3 +1,4 @@
+import {DepartmentSelect} from '../../components/Departments'
 import {useEffect,useMemo,useState} from 'react'
 import {useSearchParams} from 'react-router-dom'
 import {Button,Input,Modal,PageHeader,Space} from '@hi-ui/hiui'
@@ -30,11 +31,11 @@ function ReportWeek({start,current,onWeek}:{start:string;current:Week;onWeek:(s:
  const [report,setReport]=useState<Report>();const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [confirmation,setConfirmation]=useState(false);const [busy,setBusy]=useState(false);const [nextWeek,setNextWeek]=useState('')
  const load=()=>{setLoading(true);setError('');api<Report[]>('/reports/me?start='+start+'&end='+start).then(rows=>{setReport(rows[0]);if(rows[0])localStorage.removeItem(key)}).catch(e=>setError(e.message)).finally(()=>setLoading(false))}
  useEffect(load,[start])
- useEffect(()=>{if(!loading&&!report){try{localStorage.setItem(key,JSON.stringify({department,progress,next_plan:plan}))}catch{/* Private mode or quota limit. */}}},[department,progress,plan,loading,report,key])
+ useEffect(()=>{if(!loading&&!report){try{if(progress||plan||department!==user.department)localStorage.setItem(key,JSON.stringify({department,progress,next_plan:plan}));else localStorage.removeItem(key)}catch{/* Private mode or quota limit. */}}},[department,progress,plan,loading,report,key])
  const dirty=!report&&(progress.trim()!==''||plan.trim()!=='')
  useEffect(()=>{const leave=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault()}};window.addEventListener('beforeunload',leave);return()=>window.removeEventListener('beforeunload',leave)},[dirty])
  const groups=useMemo(()=>[
-  GS('填写信息').Custom({render:()=> <div className="report-fields"><label className="field"><span>填写人 <em>*</em></span><Input aria-label="填写人" value={user.name} disabled/></label><label className="field"><span>所属部门 <small>选填</small></span><Input aria-label="所属部门" value={department} maxLength={100} placeholder="请输入所属部门" onChange={(_,v)=>setDepartment(v)}/></label><div className="week-explanation"><Clock3 size={16}/>北京时间 · 周一至周日</div></div>}).CardProps({size:'lg'}).val,
+  GS('填写信息').Custom({render:()=> <div className="report-fields"><label className="field"><span>填写人 <em>*</em></span><Input aria-label="填写人" value={user.name} disabled/></label><DepartmentSelect value={department} onChange={setDepartment}/><div className="week-explanation"><Clock3 size={16}/>北京时间 · 周一至周日</div></div>}).CardProps({size:'lg'}).val,
   GS('本周进展 *').Custom({render:()=> <><p className="field-description">记录本周完成的工作、关键成果和需要协同的事项。</p><Editor label="本周进展" value={progress} onChange={setProgress}/></>}).CardProps({size:'lg'}).val,
   GS('下周计划 *').Custom({render:()=> <><p className="field-description">写下下一周的重点目标与行动计划。</p><Editor label="下周计划" value={plan} onChange={setPlan}/><div className="submission-note"><LockKeyhole size={16}/><span>提交后将永久保存，无法修改或删除。请确认内容和周次后再提交。</span></div><div className="muted draft-hint">草稿暂存在当前浏览器，清除浏览器数据将同时清除草稿。</div></>}).CardProps({size:'lg'}).val
  ],[department,progress,plan,user.name])

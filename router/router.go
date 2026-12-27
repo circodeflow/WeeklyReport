@@ -54,6 +54,7 @@ func New(a *service.App, assets fs.FS) *gin.Engine {
 	h := controller.Handler{App: a}
 	api := r.Group("/api")
 	api.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
+	api.GET("/departments", h.Departments)
 	api.GET("/setup/status", h.SetupStatus)
 	api.POST("/setup", h.Setup)
 	api.POST("/auth/register", h.Register)
@@ -65,6 +66,10 @@ func New(a *service.App, assets fs.FS) *gin.Engine {
 	auth.GET("/reports/me", h.MyReports)
 	auth.POST("/reports", h.Submit)
 	admin := auth.Group("/admin", middleware.Admin())
+	admin.POST("/departments", h.ChangeDepartment)
+	admin.PUT("/departments/:id", h.ChangeDepartment)
+	admin.DELETE("/departments/:id", h.ChangeDepartment)
+	admin.PATCH("/users/:id/department", h.ChangeDepartment)
 	admin.GET("/users", h.Users)
 	admin.PATCH("/users/:id/role", h.Role)
 	admin.GET("/reports", h.Reports)

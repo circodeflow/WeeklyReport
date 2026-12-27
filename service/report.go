@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/circodeflow/WeeklyReport/common"
 	"github.com/circodeflow/WeeklyReport/model"
+	"gorm.io/gorm"
 	"regexp"
 	"strings"
 	"time"
@@ -28,7 +29,12 @@ func (a *App) Submit(u model.User, start, department, progress, plan string) (mo
 		return model.Report{}, errors.New("正文不能超过60000字节，部门不能超过100字")
 	}
 	r := model.Report{UserID: u.ID, Name: u.Name, Department: strings.TrimSpace(department), Year: w.Year, Week: w.Number, WeekStart: w.Start, WeekEnd: w.End, Progress: strings.TrimSpace(progress), NextPlan: strings.TrimSpace(plan), SubmittedAt: time.Now().In(common.Location)}
-	err = a.DB.Create(&r).Error
+	err = a.DB.Transaction(func(tx *gorm.DB) error {
+		if e := model.CheckDepartment(tx, r.Department); e != nil {
+			return e
+		}
+		return tx.Create(&r).Error
+	})
 	return r, err
 }
 

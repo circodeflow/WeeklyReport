@@ -35,6 +35,9 @@ func fixture(t *testing.T) (*service.App, http.Handler) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	if err := db.Create(&[]model.Department{{Name: "研发"}, {Name: "历史部门"}}).Error; err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() { a.ExportWG.Wait(); sql, _ := db.DB(); sql.Close() })
 	return a, router.New(a, nil)
 }

@@ -75,8 +75,11 @@ func Open(path string) (*gorm.DB, error) {
 		return nil, err
 	}
 	sql.SetMaxOpenConns(1)
-	if err = db.AutoMigrate(&User{}, &Session{}, &Report{}, &Setting{}, &ExportJob{}, &AuditLog{}); err != nil {
+	if err = db.AutoMigrate(&User{}, &Session{}, &Report{}, &Setting{}, &ExportJob{}, &AuditLog{}, &Department{}); err != nil {
 		return nil, fmt.Errorf("初始化数据库失败: %w", err)
+	}
+	if err = migrateDepartments(db); err != nil {
+		return nil, err
 	}
 	db.Model(&ExportJob{}).Where("status IN ?", []string{"queued", "running"}).Updates(map[string]any{"status": "failed", "error": "服务重启，请重新导出"})
 	return db, nil

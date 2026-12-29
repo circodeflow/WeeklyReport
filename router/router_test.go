@@ -202,6 +202,14 @@ func TestSettingsBackupAndOrigin(t *testing.T) {
 	if saved.SMB.Password != "private-test-password" {
 		t.Fatal("empty update cleared password")
 	}
+	s.SMB.Path = ""
+	if w := request(t, r, &admin, "PUT", "/api/admin/settings", s); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	saved, err := a.Settings(true)
+	if err != nil || saved.SMB.Path != "" {
+		t.Fatalf("share root path not preserved: path=%q err=%v", saved.SMB.Path, err)
+	}
 	s.SMB.Path = "../escape"
 	if w := request(t, r, &admin, "PUT", "/api/admin/settings", s); w.Code != 400 {
 		t.Fatal("unsafe path accepted")

@@ -83,8 +83,10 @@ func (a *App) TestSMB(c SMBConfig) error {
 		return err
 	}
 	defer r.Close()
-	if err = r.Share.MkdirAll(c.Path, 0750); err != nil {
-		return fmt.Errorf("无法创建目录: %w", err)
+	if c.Path != "" {
+		if err = r.Share.MkdirAll(c.Path, 0750); err != nil {
+			return fmt.Errorf("无法创建目录: %w", err)
+		}
 	}
 	probe := path.Join(c.Path, ".weekly-write-test-"+common.RandomToken()[:12])
 	f, err := r.Share.OpenFile(probe, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)

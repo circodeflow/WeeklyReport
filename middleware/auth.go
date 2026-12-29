@@ -51,3 +51,23 @@ func Admin() gin.HandlerFunc {
 	}
 }
 func User(c *gin.Context) model.User { return c.MustGet("user").(model.User) }
+
+// BrowseReports checks the current setting on every request so revocation is immediate.
+func BrowseReports(a *service.App) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if User(c).Role == "admin" {
+			c.Next()
+			return
+		}
+		settings, err := a.Settings(false)
+		if err != nil {
+			Error(c, 500, "读取周报权限失败")
+			return
+		}
+		if !settings.ReportsVisibleToMembers {
+			Error(c, 403, "管理员尚未开启全员周报可见")
+			return
+		}
+		c.Next()
+	}
+}

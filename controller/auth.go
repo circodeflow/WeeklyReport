@@ -109,7 +109,7 @@ func (h Handler) session(c *gin.Context, u model.User) {
 	}
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie("weekly_session", token, 7*24*3600, "/", "", h.App.SecureCookie, true)
-	c.JSON(200, gin.H{"user": u, "csrf_token": csrf})
+	h.authResponse(c, u, csrf)
 }
 func (h Handler) Login(c *gin.Context) {
 	if !h.App.AllowAttempt(c.ClientIP()) {
@@ -130,11 +130,20 @@ func (h Handler) Login(c *gin.Context) {
 }
 func (h Handler) Me(c *gin.Context) {
 	s := c.MustGet("session").(model.Session)
-	c.JSON(200, gin.H{"user": middleware.User(c), "csrf_token": s.CSRF})
+	h.authResponse(c, middleware.User(c), s.CSRF)
 }
 func (h Handler) Logout(c *gin.Context) {
 	s := c.MustGet("session").(model.Session)
 	h.App.DB.Delete(&s)
 	c.SetCookie("weekly_session", "", -1, "/", "", h.App.SecureCookie, true)
 	c.JSON(200, gin.H{"ok": true})
+}
+
+func (h Handler) authResponse(c *gin.Context, u model.User, csrf string) {
+	settings, err := h.App.Settings(false)
+	if err != nil {
+		fail(c, 500, "读取周报权限失败")
+		return
+	}
+	c.JSON(200, gin.H{"user": u, "csrf_token": csrf, "can_browse_reports": u.Role == "admin" || settings.ReportsVisibleToMembers})
 }

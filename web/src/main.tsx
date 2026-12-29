@@ -20,7 +20,7 @@ function App(){
  if(loading)return <div className="initial-loading"><div className="loading-mark">W</div><p>正在打开周报空间…</p></div>
  if(error)return <div className="initial-loading"><ErrorBox error={error} retry={load}/></div>
  if(!session)return <AuthPage setup={!initialized} onSuccess={r=>{setCSRF(r.csrf_token);setSession(r);setInitialized(true);navigate('/reports')}}/>
- const routes=session.user.role==='admin'?businessRoutes:businessRoutes.filter(r=>r.path==='reports')
+ const routes=session.user.role==='admin'?businessRoutes:businessRoutes.filter(r=>r.path==='reports'||(r.path==='admin/reports'&&session.can_browse_reports))
  async function logout(){try{await post('/auth/logout',{});setSession(undefined);setCSRF('');navigate('/')}catch(e){setError((e as Error).message)}}
  return <AuthContext.Provider value={{user:session.user,logout}}><BusinessAppFrame routes={routes} shellOptions={{brandTitle:'WeeklyReport',profileName:session.user.name,profileEmail:session.user.role==='admin'?'管理员':'员工'}}><Routes><Route path="/" element={<Navigate to="/reports" replace/>}/>{routes.map(r=><Route path={'/'+r.path} element={r.element} key={r.path}/>)}<Route path="*" element={<Navigate to="/reports" replace/>}/></Routes></BusinessAppFrame></AuthContext.Provider>
 }

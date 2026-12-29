@@ -5,7 +5,7 @@ import {BookOpen,ArrowRight,Check} from 'lucide-react'
 import {post} from '../api/client'
 import {ErrorBox} from '../components/shared'
 import type {User} from '../types'
-export interface AuthResult {user:User;csrf_token:string}
+export interface AuthResult {user:User;csrf_token:string;can_browse_reports:boolean}
 export default function AuthPage({setup,onSuccess}:{setup:boolean;onSuccess:(r:AuthResult)=>void}){
  const [register,setRegister]=useState(false);const [step,setStep]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState('')
  const [form,setForm]=useState({username:'',password:'',confirm:'',name:'',department:''})

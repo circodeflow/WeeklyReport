@@ -20,6 +20,7 @@ import {
   addWeek,
   weekOf,
 } from '../../components/shared'
+import { useAuth } from '../../hooks/auth'
 import ExportPanel from '../../components/ExportPanel'
 import type { Report, Stats, User, Week } from '../../types'
 import {
@@ -60,6 +61,7 @@ function useData<T>(url: string, version: number) {
 }
 
 export function TableStatPage() {
+  const isAdmin = useAuth().user.role === 'admin'
   const [params, setParams] = useSearchParams()
   const [version, setVersion] = useState(0)
   const [selected, setSelected] = useState<number[]>([])
@@ -92,7 +94,7 @@ export function TableStatPage() {
     )
   }
   const clock = useData<Week>('/weeks/current', version)
-  const directory = useData<User[]>('/admin/users', version)
+  const directory = useData<User[]>('/browse/users', version)
   const current = clock.data
   const users = directory.data
   const raw = params.get('week') || ''
@@ -113,19 +115,19 @@ export function TableStatPage() {
       ? yearParam
       : current?.year || 1970
   const stats = useData<Stats>(
-    !personal && start ? '/admin/reports/statistics?start=' + start : '',
+    !personal && start ? '/browse/reports/statistics?start=' + start : '',
     version,
   )
   const prev = start ? addWeek(start, -1) : ''
   const previous = useData<Report[]>(
     !personal && section === 'compare' && prev
-      ? '/admin/reports?start=' + prev + '&end=' + prev
+      ? '/browse/reports?start=' + prev + '&end=' + prev
       : '',
     version,
   )
   const history = useData<Report[]>(
     personal && person && current
-      ? '/admin/reports?user_ids=' +
+      ? '/browse/reports?user_ids=' +
           person.id +
           '&start=' +
           addWeek(yearStart(year), -1) +
@@ -349,7 +351,7 @@ export function TableStatPage() {
               {!closed &&
                 g.entries.map((e) => (
                   <div className="wr-leaf" key={e.user.id}>
-                    {!personal && (
+                    {isAdmin && !personal && (
                       <input
                         type="checkbox"
                         aria-label={'选择' + displayName(e)}
@@ -388,7 +390,7 @@ export function TableStatPage() {
           )
         })}
       </div>
-      {!personal && (
+      {isAdmin && !personal && (
         <div className="wr-select">
           <label>
             <input
@@ -545,7 +547,7 @@ export function TableStatPage() {
               >
                 <RefreshCw size={15} />
               </Button>
-              <Button
+              {isAdmin && <Button
                 type="primary"
                 disabled={
                   !!error ||
@@ -558,7 +560,7 @@ export function TableStatPage() {
                 {!personal && selected.length
                   ? '导出选中 ' + selected.length + ' 人'
                   : '导出数据'}
-              </Button>
+              </Button>}
             </Space>
           }
         >
@@ -569,7 +571,7 @@ export function TableStatPage() {
               onClick={() => setShowDirectory(false)}
             />
           )}
-          {start && users && exportOpen && (
+          {isAdmin && start && users && exportOpen && (
             <ExportPanel
               open
               onClose={() => setExportOpen(false)}

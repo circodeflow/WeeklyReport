@@ -105,8 +105,9 @@ type SMBConfig struct {
 	HasPassword bool   `json:"has_password"`
 }
 type Settings struct {
-	SMB       SMBConfig         `json:"smb"`
-	Templates map[string]string `json:"templates"`
+	ReportsVisibleToMembers bool              `json:"reports_visible_to_members"`
+	SMB                     SMBConfig         `json:"smb"`
+	Templates               map[string]string `json:"templates"`
 }
 
 func (a *App) Settings(reveal bool) (Settings, error) {

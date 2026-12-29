@@ -293,8 +293,34 @@ func BuildBundle(dir, name, id string, f Filter, users []model.User, rows []mode
 		return err
 	}
 	enc := json.NewEncoder(jsonFile)
+	tableRow := 1
 	seen := map[string]bool{}
 	for i, r := range rows {
+		if r.Tables != nil {
+			if tableRow == 1 {
+				if _, err = book.NewSheet("模板明细"); err != nil {
+					jsonFile.Close()
+					return err
+				}
+			}
+			for j, grid := range [][][]string{r.Tables.Progress, r.Tables.Plan} {
+				title := []string{"本周工作总结", "下周工作预计"}[j]
+				for k, cells := range grid {
+					line := []any{r.ID, r.Name, r.Department, r.WeekStart, title}
+					if k == 0 {
+						line = []any{"周报ID", "填写人", "所属部门", "周开始", "栏目"}
+					}
+					for _, v := range cells {
+						line = append(line, excelText(v))
+					}
+					if err = book.SetSheetRow("模板明细", fmt.Sprintf("A%d", tableRow), &line); err != nil {
+						jsonFile.Close()
+						return err
+					}
+					tableRow++
+				}
+			}
+		}
 		// Excel cells have a 32767 UTF-16 unit limit. JSONL always preserves complete Markdown.
 		row := []any{r.ID, r.UserID, r.Name, r.Department, r.Year, r.Week, r.WeekStart, r.WeekEnd, excelText(r.Progress), excelText(r.NextPlan), r.SubmittedAt.In(common.Location).Format(time.RFC3339)}
 		cell, _ := excelize.CoordinatesToCellName(1, i+2)

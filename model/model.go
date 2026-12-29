@@ -26,6 +26,7 @@ type Session struct {
 	ExpiresAt time.Time `gorm:"index"`
 }
 type Report struct {
+	Tables      *Tables   `json:"tables,omitempty" gorm:"serializer:json"`
 	ID          uint      `json:"id" gorm:"primaryKey"`
 	UserID      uint      `json:"user_id" gorm:"uniqueIndex:person_week;index"`
 	Name        string    `json:"name"`
@@ -75,7 +76,7 @@ func Open(path string) (*gorm.DB, error) {
 		return nil, err
 	}
 	sql.SetMaxOpenConns(1)
-	if err = db.AutoMigrate(&User{}, &Session{}, &Report{}, &Setting{}, &ExportJob{}, &AuditLog{}, &Department{}); err != nil {
+	if err = db.AutoMigrate(&ReportTemplate{}, &User{}, &Session{}, &Report{}, &Setting{}, &ExportJob{}, &AuditLog{}, &Department{}); err != nil {
 		return nil, fmt.Errorf("初始化数据库失败: %w", err)
 	}
 	if err = migrateDepartments(db); err != nil {

@@ -14,7 +14,7 @@ import (
 var markdownNoise = regexp.MustCompile("[\\s#*_~`>\\[\\]()!|+\\-]+")
 
 func HasContent(s string) bool { return markdownNoise.ReplaceAllString(strings.TrimSpace(s), "") != "" }
-func (a *App) Submit(u model.User, start, department, progress, plan string) (model.Report, error) {
+func (a *App) Submit(u model.User, start, department, progress, plan string, tables *model.Tables) (model.Report, error) {
 	w, err := common.ParseWeek(start)
 	if err != nil {
 		return model.Report{}, err
@@ -22,14 +22,35 @@ func (a *App) Submit(u model.User, start, department, progress, plan string) (mo
 	if w.Start > common.WeekOf(time.Now()).Start {
 		return model.Report{}, errors.New("不能填写未来周报")
 	}
-	if !HasContent(progress) || !HasContent(plan) {
-		return model.Report{}, errors.New("本周进展和下周计划均为必填")
-	}
-	if len(progress) > 60000 || len(plan) > 60000 || utf8.RuneCountInString(department) > 100 {
-		return model.Report{}, errors.New("正文不能超过60000字节，部门不能超过100字")
-	}
-	r := model.Report{UserID: u.ID, Name: u.Name, Department: strings.TrimSpace(department), Year: w.Year, Week: w.Number, WeekStart: w.Start, WeekEnd: w.End, Progress: strings.TrimSpace(progress), NextPlan: strings.TrimSpace(plan), SubmittedAt: time.Now().In(common.Location)}
+	var r model.Report
 	err = a.DB.Transaction(func(tx *gorm.DB) error {
+		t, e := ActiveTemplate(tx, u, start)
+		if e != nil {
+			return e
+		}
+		if t.Mode == "table" {
+			if tables == nil || tables.TemplateID != t.ID {
+				return errors.New("模板已更新，请刷新后填写")
+			}
+			progress, e = renderRows(t.Progress, &tables.Progress)
+			if e != nil {
+				return e
+			}
+			plan, e = renderRows(t.Plan, &tables.Plan)
+			if e != nil {
+				return e
+			}
+		} else if tables != nil {
+			return errors.New("模板已更新，请刷新后填写")
+		}
+		if !HasContent(progress) || !HasContent(plan) {
+			return errors.New("本周进展和下周计划均为必填")
+		}
+		if len(progress) > 60000 || len(plan) > 60000 || utf8.RuneCountInString(department) > 100 {
+			return errors.New("正文不能超过60000字节，部门不能超过100字")
+		}
+		r = model.Report{Tables: tables, UserID: u.ID, Name: u.Name, Department: strings.TrimSpace(department), Year: w.Year, Week: w.Number, WeekStart: w.Start, WeekEnd: w.End, Progress: strings.TrimSpace(progress), NextPlan: strings.TrimSpace(plan), SubmittedAt: time.Now().In(common.Location)}
+
 		if e := model.CheckDepartment(tx, r.Department); e != nil {
 			return e
 		}

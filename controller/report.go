@@ -16,16 +16,17 @@ import (
 func (h Handler) CurrentWeek(c *gin.Context) { c.JSON(200, common.WeekOf(time.Now())) }
 func (h Handler) Submit(c *gin.Context) {
 	var p struct {
-		WeekStart  string `json:"week_start"`
-		Department string `json:"department"`
-		Progress   string `json:"progress"`
-		NextPlan   string `json:"next_plan"`
+		Tables     *model.Tables `json:"tables"`
+		WeekStart  string        `json:"week_start"`
+		Department string        `json:"department"`
+		Progress   string        `json:"progress"`
+		NextPlan   string        `json:"next_plan"`
 	}
 	if c.ShouldBindJSON(&p) != nil {
 		fail(c, 400, "无效的周报内容")
 		return
 	}
-	r, err := h.App.Submit(middleware.User(c), p.WeekStart, p.Department, p.Progress, p.NextPlan)
+	r, err := h.App.Submit(middleware.User(c), p.WeekStart, p.Department, p.Progress, p.NextPlan, p.Tables)
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		fail(c, 409, "该周周报已提交，无法再次提交或修改")
 		return
@@ -147,4 +148,50 @@ func (h Handler) Role(c *gin.Context) {
 		return
 	}
 	c.JSON(200, gin.H{"ok": true})
+}
+
+func (h Handler) ActiveTemplate(c *gin.Context) {
+	start := c.Query("start")
+	if _, err := common.ParseWeek(start); err != nil {
+		fail(c, 400, err.Error())
+		return
+	}
+	t, err := service.ActiveTemplate(h.App.DB, middleware.User(c), start)
+	if err != nil {
+		fail(c, 500, "读取模板失败")
+		return
+	}
+	c.JSON(200, t)
+}
+func (h Handler) Templates(c *gin.Context) {
+	var rows []model.ReportTemplate
+	if err := h.App.DB.Order("start desc, id desc").Find(&rows).Error; err != nil {
+		fail(c, 500, "读取模板失败")
+		return
+	}
+	c.JSON(200, rows)
+}
+func (h Handler) PublishTemplate(c *gin.Context) {
+	var t model.ReportTemplate
+	if c.ShouldBindJSON(&t) != nil {
+		fail(c, 400, "模板格式错误")
+		return
+	}
+	t.ID = 0
+	if err := service.ValidateReportTemplate(&t); err != nil {
+		fail(c, 400, err.Error())
+		return
+	}
+	if t.DepartmentID != 0 {
+		var d model.Department
+		if h.App.DB.First(&d, t.DepartmentID).Error != nil {
+			fail(c, 400, "部门不存在")
+			return
+		}
+	}
+	if h.App.DB.Create(&t).Error != nil {
+		fail(c, 500, "下发失败")
+		return
+	}
+	c.JSON(201, t)
 }

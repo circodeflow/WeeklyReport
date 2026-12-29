@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Users,
   PanelLeft,
+  Maximize2,
 } from 'lucide-react'
 import { ProListPageProvider } from '../../components/hiui-design-runtime/pro-list-page'
 import { TreeSplitPageFrame } from '../../components/hiui-design-runtime/pro-tree-split-page'
@@ -33,6 +34,7 @@ import {
   type Section,
 } from './reader'
 import { ReadingPane } from './ReadingPane'
+import { FullscreenReader } from './FullscreenReader'
 import './reader.css'
 
 const ALL = 'all'
@@ -66,6 +68,7 @@ export function TableStatPage() {
   const [version, setVersion] = useState(0)
   const [selected, setSelected] = useState<number[]>([])
   const [exportOpen, setExportOpen] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
   const [toggles, setToggles] = useState<Map<string, boolean>>(new Map())
   const [active, setActive] = useState('')
   const [focus, setFocus] = useState('')
@@ -534,13 +537,20 @@ export function TableStatPage() {
           tableFields={[]}
           searchPlaceholder=""
           leftPane={left}
-          rightPane={right}
+          rightPane={fullscreen ? null : right}
           defaultLeftWidth={238}
           minLeftWidth={200}
           maxLeftWidth={360}
           storageKey="weekly-directory-width"
           extra={
             <Space>
+              <Button data-fullscreen-trigger disabled={!!error || loading} onClick={() => {
+                setShowDirectory(false)
+                setFocus(active)
+                setFullscreen(true)
+              }}>
+                <Maximize2 size={15} />全屏阅读
+              </Button>
               <Button
                 aria-label="刷新周报"
                 onClick={() => setVersion((v) => v + 1)}
@@ -564,6 +574,17 @@ export function TableStatPage() {
             </Space>
           }
         >
+          {fullscreen && (
+            <FullscreenReader onClose={() => {
+              setFocus(active)
+              setFullscreen(false)
+              requestAnimationFrame(() => {
+                document.querySelector<HTMLButtonElement>('[data-fullscreen-trigger]')?.focus()
+              })
+            }}>
+              {right}
+            </FullscreenReader>
+          )}
           {showDirectory && (
             <button
               className="wr-mask"

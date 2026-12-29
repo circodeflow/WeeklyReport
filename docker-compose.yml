@@ -1,6 +1,6 @@
 services:
   weeklyreport:
-    image: ghcr.io/circodeflow/weeklyreport:${WEEKLYREPORT_VERSION:-v0.1.0}
+    image: ${DOCKERHUB_NAMESPACE:-circodeflow}/weeklyreport:${WEEKLYREPORT_VERSION:-v0.1.0}
     ports:
       - "${WEEKLYREPORT_PORT:-3000}:3000"
     environment:

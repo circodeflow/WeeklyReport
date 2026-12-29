@@ -44,9 +44,10 @@ docker compose up -d
 
 ### 调整端口和镜像版本
 
-Compose 默认从 [GHCR](https://github.com/circodeflow/WeeklyReport/pkgs/container/weeklyreport) 拉取 `v0.1.0`，对外提供端口 `3000`。如需调整，在部署目录创建或编辑 `.env`，例如将访问端口改为 `8080`。
+Compose 默认从 [Docker Hub](https://hub.docker.com/r/circodeflow/weeklyreport) 拉取 `v0.1.0`，对外提供端口 `3000`。如需调整，在部署目录创建或编辑 `.env`，例如将访问端口改为 `8080`。
 
 ```dotenv
+DOCKERHUB_NAMESPACE=circodeflow
 WEEKLYREPORT_PORT=8080
 WEEKLYREPORT_VERSION=v0.1.0
 ```

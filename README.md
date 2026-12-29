@@ -11,6 +11,23 @@ WeeklyReport 帮助团队按周记录进展和计划。员工可以按模板或�
 - 已提交周报保留原有内容。表格草稿按用户、周次和模板版本保存在本地浏览器，新版本不会带入旧草稿。建议选择尚未开始填写的周次生效。
 - 导出包含表格周报时，Excel 增加「模板明细」工作表。JSONL 中的 `tables` 保存模板版本和两个栏目各自的二维数组，首行为列名。
 
+## 本地开发构建
+
+在仓库根目录运行以下命令，使用当前源码和 Dockerfile 构建并启动应用。修改代码后重新执行即可更新容器。
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+打开 <http://127.0.0.1:3001>。可用环境变量 `WEEKLYREPORT_DEV_PORT` 更换本机端口。开发环境使用独立项目 `weeklyreport-dev` 和独立数据卷，首次启动需要创建管理员。
+
+```bash
+# 查看日志
+docker compose -f docker-compose.dev.yml logs -f
+# 停止并保留开发数据
+docker compose -f docker-compose.dev.yml down
+```
+
 ## 用 Docker Compose 部署
 
 准备一台安装了 Docker 和 Compose v2 的 Linux/amd64 主机。只需下载 [docker-compose.yml](docker-compose.yml)，无需克隆仓库或本地编译。应用内置 SQLite，未配置 NAS 也能填报和浏览。

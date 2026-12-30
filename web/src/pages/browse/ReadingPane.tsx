@@ -1,6 +1,8 @@
 import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '@hi-ui/hiui'
 import { ArrowRight, NotebookText, CalendarCheck2 } from 'lucide-react'
+import { SubmittedTable } from '../../components/ReportTemplate'
+import type { Report } from '../../types'
 import { Empty, Markdown } from '../../components/shared'
 import {
   departmentOf,
@@ -19,6 +21,12 @@ type Props = {
   onActive: (key: string) => void
   focus: string
 }
+function ReportSection({ report, field }: { report: Report; field: 'progress' | 'plan' }) {
+  return report.tables
+    ? <SubmittedTable rows={report.tables[field]} />
+    : <Markdown text={field === 'progress' ? report.progress : report.next_plan} />
+}
+
 const ReportBody = memo(function ReportBody({
   entry,
   section,
@@ -41,7 +49,7 @@ const ReportBody = memo(function ReportBody({
             上周计划
           </h4>
           {entry.previous ? (
-            <Markdown text={entry.previous.next_plan} />
+            <ReportSection report={entry.previous} field="plan" />
           ) : (
             <p className="muted">上周未提交，暂无计划可对照</p>
           )}
@@ -51,18 +59,18 @@ const ReportBody = memo(function ReportBody({
         <section>
           <h4>
             <NotebookText size={15} />
-            本周进展
+            {r.tables ? '本周工作总结' : '本周进展'}
           </h4>
-          <Markdown text={r.progress} />
+          <ReportSection report={r} field="progress" />
         </section>
       )}
       {(section === 'both' || section === 'plan') && (
         <section>
           <h4>
             <CalendarCheck2 size={15} />
-            下周计划
+            {r.tables ? '下周工作预计' : '下周计划'}
           </h4>
-          <Markdown text={r.next_plan} />
+          <ReportSection report={r} field="plan" />
         </section>
       )}
     </div>

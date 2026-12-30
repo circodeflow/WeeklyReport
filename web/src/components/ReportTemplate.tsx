@@ -426,9 +426,13 @@ export function Grid({
   )
 }
 
+export function SubmittedTable({ rows }: { rows: string[][] }) {
+  return <Grid readOnly cols={(rows[0] || []).map(name => ({ name, type: 'text', required: false }))} rows={rows.slice(1)} />
+}
+
 export function SubmittedTemplate({ tables }: { tables: Tables }) {
   return <>{fields.map(k => <section key={k}>
     <h3>{labels[k]}</h3>
-    <Grid readOnly cols={(tables[k][0] || []).map(name => ({ name, type: 'text', required: false }))} rows={tables[k].slice(1)} />
+    <SubmittedTable rows={tables[k]} />
   </section>)}</>
 }

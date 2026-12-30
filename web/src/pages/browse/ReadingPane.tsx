@@ -150,7 +150,8 @@ export function ReadingPane({
                       {displayName(entry).slice(0, 1)}
                     </span>
                     <strong>
-                      {personal ? weekLabel(entry.start) : displayName(entry)}
+                      <span className="wr-normal-name">{personal ? weekLabel(entry.start) : displayName(entry)}</span>
+                      <span className="wr-fullscreen-name">{displayName(entry)}</span>
                     </strong>
                     <span className="wr-stamp">
                       {personal

@@ -392,3 +392,66 @@
 .wr-fullscreen .wr-mobile {
   display: none;
 }
+
+.wr-fullscreen-name {
+  display: none;
+}
+.wr-fullscreen .wr-normal-name,
+.wr-fullscreen .wr-article .avatar,
+.wr-fullscreen .wr-stamp,
+.wr-fullscreen .wr-group-title,
+.wr-fullscreen .wr-missing {
+  display: none;
+}
+.wr-fullscreen .wr-fullscreen-name {
+  display: inline;
+}
+.wr-fullscreen-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  justify-content: flex-end;
+  height: 56px;
+  box-sizing: border-box;
+  border: 0;
+  background: white;
+}
+.wr-fullscreen .wr-controls {
+  position: absolute;
+  inset: 56px 0 auto;
+  z-index: 5;
+  background: white;
+  box-shadow: 0 8px 18px #17284b12;
+}
+.wr-fullscreen-header,
+.wr-fullscreen .wr-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The top edge is the hover target; controls never reserve reading space. */
+.wr-fullscreen-reveal {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  z-index: 6;
+}
+.wr-fullscreen.controls-visible .wr-controls,
+.wr-fullscreen.controls-visible .wr-fullscreen-header,
+.wr-fullscreen:has(.wr-fullscreen-reveal:hover) .wr-controls,
+.wr-fullscreen:has(.wr-fullscreen-reveal:hover) .wr-fullscreen-header,
+.wr-fullscreen:has(> .wr-fullscreen-header:hover) .wr-controls,
+.wr-fullscreen:has(.wr-controls:hover) .wr-fullscreen-header,
+.wr-fullscreen:has(> .wr-fullscreen-header:hover) .wr-fullscreen-header,
+.wr-fullscreen:has(.wr-controls:hover) .wr-controls,
+.wr-fullscreen:has(:focus-visible:not(dialog)) .wr-controls,
+.wr-fullscreen:has(:focus-visible:not(dialog)) .wr-fullscreen-header {
+  opacity: 1;
+  pointer-events: auto;
+}
+.wr-fullscreen .wr-article header button {
+  opacity: 0;
+}
+.wr-fullscreen .wr-article header:hover button,
+.wr-fullscreen .wr-article header:focus-within button {
+  opacity: 1;
+}

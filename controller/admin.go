@@ -41,7 +41,7 @@ func (h Handler) TestSMB(c *gin.Context) {
 		return
 	}
 	if err := h.App.TestSMB(s); err != nil {
-		fail(c, 400, "SMB3连接或读写测试失败，请检查主机、方言、凭据和目录权限")
+		fail(c, 400, "SMB3连接或读写测试失败："+err.Error())
 		return
 	}
 	c.JSON(200, gin.H{"ok": true, "message": "SMB3连接及读写测试通过"})

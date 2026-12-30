@@ -4,6 +4,7 @@ services:
     ports:
       - "${WEEKLYREPORT_PORT:-3000}:3000"
     environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       DATA_DIR: /data
       LISTEN_ADDR: :3000
     volumes:

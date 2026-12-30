@@ -91,3 +91,18 @@ docker compose ps
 从旧版源码构建方式迁移时，请先在原目录替换 Compose 文件，保持项目名不变以复用原数据卷。**不要执行 `docker compose down -v`，该命令会删除数据卷。**
 
 [开发与维护文档](docs/maintenance.md)
+
+### 运行日志与 SMB 排障
+
+默认 `LOG_LEVEL=info`，日志输出到标准错误（Docker 中可通过 `docker compose logs -f weeklyreport` 查看）。支持 `debug`、`info`、`warn`、`error`；调整后需重启服务。`GIN_MODE` 不控制应用日志详细程度。
+
+临时开启详细日志：
+
+```bash
+LOG_LEVEL=debug docker compose up -d --force-recreate weeklyreport
+docker compose logs -f --tail=200 weeklyreport
+```
+
+本地运行可设置 `LOG_LEVEL=debug go run .`；开发 Compose 使用 `docker compose -f docker-compose.dev.yml`。排障结束后将 `LOG_LEVEL` 改回 `info` 并重建容器。
+
+SMB 失败会在管理员界面及导出任务中显示具体错误；服务日志记录失败阶段、服务器、端口、共享路径、协议方言和耗时。debug 额外记录 TCP 建连、SMB 协商认证、共享挂载、读写探测和导出文件上传进度。可据此区分 DNS/网络连接、协议或身份认证、共享不存在、目录权限等问题。导出日志带有 `job_id`，方便关联任务。日志不输出 SMB 密码、请求正文或周报内容，也不启用 SQL 参数或协议报文转储。

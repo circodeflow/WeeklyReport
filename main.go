@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"github.com/circodeflow/WeeklyReport/common"
 	"github.com/circodeflow/WeeklyReport/model"
 	"github.com/circodeflow/WeeklyReport/router"
 	"github.com/circodeflow/WeeklyReport/service"
@@ -19,6 +20,9 @@ import (
 var assets embed.FS
 
 func main() {
+	if err := common.ConfigureLogging(os.Stderr, os.Getenv("LOG_LEVEL")); err != nil {
+		log.Fatal(err)
+	}
 	dir := os.Getenv("DATA_DIR")
 	if dir == "" {
 		dir = "./data"

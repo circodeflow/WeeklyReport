@@ -8,6 +8,7 @@ import (
 	"github.com/circodeflow/WeeklyReport/common"
 	"github.com/circodeflow/WeeklyReport/model"
 	"github.com/xuri/excelize/v2"
+	"log/slog"
 	"os"
 	"path"
 	"path/filepath"
@@ -220,6 +221,12 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 	a.ExportMu.Lock()
 	defer a.ExportMu.Unlock()
 	update := func(status string, p int, msg string) {
+		msg = SMBError(s.SMB, errors.New(msg))
+		if status == "failed" {
+			slog.Error("导出失败", "job_id", j.ID, "progress", p, "error", msg)
+		} else {
+			slog.Debug("导出任务进度", "job_id", j.ID, "status", status, "progress", p)
+		}
 		a.DB.Model(&model.ExportJob{}).Where("id = ?", j.ID).Updates(map[string]any{"status": status, "progress": p, "error": msg})
 	}
 	defer func() {
@@ -230,18 +237,18 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 	update("running", 10, "")
 	dir, err := os.MkdirTemp(a.DataDir, "export-")
 	if err != nil {
-		update("failed", 0, "无法创建临时目录")
+		update("failed", 0, "无法创建临时目录："+err.Error())
 		return
 	}
 	defer os.RemoveAll(dir)
 	rows, err := a.Reports(f)
 	if err != nil {
-		update("failed", 0, "读取周报失败")
+		update("failed", 0, "读取周报失败："+err.Error())
 		return
 	}
 	users, err := a.ExportUsers(f)
 	if err != nil {
-		update("failed", 0, "读取人员失败")
+		update("failed", 0, "读取人员失败："+err.Error())
 		return
 	}
 	name := Filename(s.Templates[f.Kind], f, users, rows)
@@ -254,19 +261,20 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 	defer cancel()
 	remote, err := connectSMB(ctx, s.SMB)
 	if err != nil {
-		update("failed", 0, "SMB3连接失败，请检查连接与账号配置")
+		update("failed", 0, "SMB3连接失败："+SMBError(s.SMB, err))
 		return
 	}
 	defer remote.Close()
 	dest := path.Join(s.SMB.Path, j.ID)
 	if err = remote.Share.MkdirAll(dest, 0750); err != nil {
-		update("failed", 0, "NAS目录创建失败，请检查路径与权限")
+		update("failed", 0, "NAS目录创建失败："+SMBError(s.SMB, err))
 		return
 	}
 	a.DB.Model(&model.ExportJob{}).Where("id = ?", j.ID).Update("path", path.Join(s.SMB.Share, dest))
 	for i, file := range []string{name, "reports.jsonl", "manifest.json"} {
+		slog.Debug("上传导出文件", "job_id", j.ID, "remote_path", path.Join(dest, file))
 		if err = upload(remote.Share, filepath.Join(dir, file), path.Join(dest, file)); err != nil {
-			update("failed", 0, "文件写入NAS失败，请检查连接、空间与写入权限")
+			update("failed", 0, "文件写入NAS失败："+SMBError(s.SMB, err))
 			return
 		}
 		update("running", 65+i*15, "")

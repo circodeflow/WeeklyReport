@@ -178,6 +178,11 @@ func TestSettingsBackupAndOrigin(t *testing.T) {
 	s.SMB.Share = "reports"
 	s.SMB.Username = "writer"
 	s.SMB.Password = "private-test-password"
+	invalidSMB := s.SMB
+	invalidSMB.Port = 0
+	if w := request(t, r, &admin, "POST", "/api/admin/smb/test", invalidSMB); w.Code != 400 || !strings.Contains(w.Body.String(), "SMB端口") || strings.Contains(w.Body.String(), invalidSMB.Password) {
+		t.Fatalf("SMB diagnostics missing or sensitive: %s", w.Body.String())
+	}
 	if w := request(t, r, &admin, "PUT", "/api/admin/settings", s); w.Code != 200 {
 		t.Fatal(w.Body)
 	}

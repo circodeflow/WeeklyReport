@@ -57,3 +57,11 @@
   width: 100%;
   min-width: 124px;
 }
+
+.rt-value {
+  display: block;
+  padding: 7px 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 124px;
+}

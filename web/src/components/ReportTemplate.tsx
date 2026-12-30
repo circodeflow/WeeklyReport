@@ -330,10 +330,12 @@ export function Grid({
   cols,
   rows,
   change,
+  readOnly = false,
 }: {
   cols: Column[]
   rows: string[][]
-  change: (rows: string[][]) => void
+  change?: (rows: string[][]) => void
+  readOnly?: boolean
 }) {
   return (
     <div className="rt">
@@ -347,7 +349,7 @@ export function Grid({
                   {c.required ? ' *' : ''}
                 </th>
               ))}
-              <th>操作</th>
+              {!readOnly && <th>操作</th>}
             </tr>
           </thead>
           <tbody>
@@ -362,7 +364,7 @@ export function Grid({
                         HTMLInputElement | HTMLSelectElement
                       >,
                     ) =>
-                      change(
+                      change?.(
                         rows.map((r, a) =>
                           a === i
                             ? r.map((v, b) => (b === j ? e.target.value : v))
@@ -372,7 +374,9 @@ export function Grid({
                   }
                   return (
                     <td key={j}>
-                      {c.type === 'select' ? (
+                      {readOnly ? (
+                        <span className="rt-value">{row[j] || '—'}</span>
+                      ) : c.type === 'select' ? (
                         <select {...props}>
                           <option value="">请选择</option>
                           {c.options?.map((v) => (
@@ -391,33 +395,40 @@ export function Grid({
                     </td>
                   )
                 })}
-                <td>
+                {!readOnly && <td>
                   <Button
                     appearance="link"
                     disabled={rows.length >= 200}
-                    onClick={() => change([...rows, [...row]])}
+                    onClick={() => change?.([...rows, [...row]])}
                   >
                     复制
                   </Button>
                   <Button
                     appearance="link"
                     disabled={rows.length === 1}
-                    onClick={() => change(rows.filter((_, j) => j !== i))}
+                    onClick={() => change?.(rows.filter((_, j) => j !== i))}
                   >
                     删除
                   </Button>
-                </td>
+                </td>}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <Button
+      {!readOnly && <Button
         disabled={rows.length >= 200}
-        onClick={() => change([...rows, cols.map(() => '')])}
+        onClick={() => change?.([...rows, cols.map(() => '')])}
       >
         ＋ 添加行
-      </Button>
+      </Button>}
     </div>
   )
+}
+
+export function SubmittedTemplate({ tables }: { tables: Tables }) {
+  return <>{fields.map(k => <section key={k}>
+    <h3>{labels[k]}</h3>
+    <Grid readOnly cols={(tables[k][0] || []).map(name => ({ name, type: 'text', required: false }))} rows={tables[k].slice(1)} />
+  </section>)}</>
 }

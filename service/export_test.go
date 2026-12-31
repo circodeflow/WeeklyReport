@@ -95,3 +95,23 @@ func TestTemplatesAndValidation(t *testing.T) {
 		t.Fatal("excel text not bounded")
 	}
 }
+
+func TestExportFolder(t *testing.T) {
+	for _, bad := range []string{"..", "../周报", "{missing}", "{user"} {
+		if validateNameTemplate(bad) == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+	f := Filter{Start: "2026-12-21", End: "2026-12-21"}
+	users := []model.User{{Name: "张/三"}}
+	for _, batch := range []string{"a1b2c3d4", "12345678"} {
+		got := folderName("{user}-周报-{start}至{end}", f, users, batch)
+		if got != "张_三-周报-2026-12-21至2026-12-27-"+batch {
+			t.Fatal(got)
+		}
+	}
+	users[0].Name = strings.Repeat("张", 100)
+	if got := folderName("{user}", f, users, "12345678"); len(got) > 240 || !strings.HasSuffix(got, "-12345678") {
+		t.Fatal(got)
+	}
+}

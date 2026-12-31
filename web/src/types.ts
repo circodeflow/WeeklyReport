@@ -6,4 +6,4 @@ export interface SMB {host:string;port:number;share:string;domain:string;usernam
 export interface Settings {reports_visible_to_members:boolean;smb:SMB;templates:Record<string,string>}
 export interface Filter {kind:string;year?:number;start?:string;end?:string;user_ids?:number[];department?:string;search?:string}
 export interface Job {id:string;status:string;progress:number;count:number;path:string;error:string;created_at:string}
-export interface Preview {filter:Filter;users:number;reports:number;filename:string;path:string}
+export interface Preview {filter:Filter;users:number;reports:number;filename:string;folder:string;path:string}

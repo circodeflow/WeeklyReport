@@ -24,8 +24,14 @@ var placeholders = map[string]bool{"user": true, "department": true, "year": tru
 var templateKeys = []string{"all_year", "users_year", "all_week", "users_week", "custom"}
 
 func ValidateTemplate(t string) error {
-	if len(t) == 0 || len(t) > 240 || !strings.HasSuffix(t, ".xlsx") || strings.ContainsAny(t, "/\\:*?\"<>|\x00\r\n") {
-		return errors.New("模板需为有效的.xlsx文件名，不能包含路径或非法字符")
+	if !strings.HasSuffix(t, ".xlsx") {
+		return errors.New("文件名模板需以.xlsx结尾")
+	}
+	return validateNameTemplate(t)
+}
+func validateNameTemplate(t string) error {
+	if strings.Trim(t, " .") == "" || len(t) > 240 || strings.ContainsAny(t, "/\\:*?\"<>|\x00\r\n") {
+		return errors.New("名称不能为空、超过 240 字节或包含路径和非法字符")
 	}
 	for _, m := range placeholder.FindAllStringSubmatch(t, -1) {
 		if !placeholders[m[1]] {
@@ -40,6 +46,11 @@ func ValidateTemplate(t string) error {
 func ValidateSettings(s Settings) error {
 	if err := ValidateSMB(s.SMB); err != nil {
 		return err
+	}
+	if t, ok := s.Templates["folder"]; ok {
+		if err := validateNameTemplate(t); err != nil {
+			return fmt.Errorf("批次文件夹：%w", err)
+		}
 	}
 	for _, key := range templateKeys {
 		if err := ValidateTemplate(s.Templates[key]); err != nil {
@@ -109,6 +120,9 @@ func (a *App) ExportUsers(f Filter) ([]model.User, error) {
 	return users, err
 }
 func SafeFilename(s string) string {
+	return safeName(s, ".xlsx", 240)
+}
+func safeName(s, suffix string, limit int) string {
 	s = strings.Map(func(r rune) rune {
 		if r < 32 || strings.ContainsRune("/\\:*?\"<>|", r) {
 			return '_'
@@ -117,16 +131,22 @@ func SafeFilename(s string) string {
 	}, s)
 	s = strings.Trim(s, " .")
 	if s == "" {
-		s = "周报.xlsx"
+		s = "周报" + suffix
 	}
-	for len(s) > 240 {
-		_, size := utf8.DecodeLastRuneInString(strings.TrimSuffix(s, ".xlsx"))
-		base := strings.TrimSuffix(s, ".xlsx")
-		s = base[:len(base)-size] + ".xlsx"
+	for len(s) > limit {
+		base := strings.TrimSuffix(s, suffix)
+		_, size := utf8.DecodeLastRuneInString(base)
+		s = base[:len(base)-size] + suffix
 	}
 	return s
 }
 func Filename(t string, f Filter, users []model.User, rows []model.Report) string {
+	return SafeFilename(renderName(t, f, users))
+}
+func folderName(t string, f Filter, users []model.User, batch string) string {
+	return safeName(renderName(t, f, users), "", 231) + "-" + batch
+}
+func renderName(t string, f Filter, users []model.User) string {
 	user := "全部人员"
 	dept := "全部部门"
 	if len(users) == 1 {
@@ -153,7 +173,7 @@ func Filename(t string, f Filter, users []model.User, rows []model.Report) strin
 		end = w.End
 	}
 	vals := map[string]string{"user": user, "department": dept, "year": strconv.Itoa(year), "week": fmt.Sprintf("%02d", week), "weekly": weekly, "weeky": weekly, "start": start, "end": end, "date": time.Now().In(common.Location).Format("20060102"), "count": strconv.Itoa(len(users))}
-	return SafeFilename(placeholder.ReplaceAllStringFunc(t, func(m string) string { return vals[strings.Trim(m, "{}")] }))
+	return placeholder.ReplaceAllStringFunc(t, func(m string) string { return vals[strings.Trim(m, "{}")] })
 }
 func isoStart(y, w int) time.Time {
 	t := time.Date(y, 1, 4, 0, 0, 0, 0, common.Location)
@@ -166,6 +186,7 @@ type ExportPreview struct {
 	Reports  int    `json:"reports"`
 	Filename string `json:"filename"`
 	Path     string `json:"path"`
+	Folder   string `json:"folder"`
 }
 
 func (a *App) Preview(f Filter) (ExportPreview, error) {
@@ -185,7 +206,7 @@ func (a *App) Preview(f Filter) (ExportPreview, error) {
 	if err != nil {
 		return ExportPreview{}, err
 	}
-	return ExportPreview{f, len(users), len(rows), Filename(s.Templates[f.Kind], f, users, rows), s.SMB.Path}, nil
+	return ExportPreview{f, len(users), len(rows), Filename(s.Templates[f.Kind], f, users, rows), s.SMB.Path, folderName(s.Templates["folder"], f, users, "<批次号>")}, nil
 }
 func (a *App) QueueExport(uid uint, f Filter) (model.ExportJob, error) {
 	preview, err := a.Preview(f)
@@ -265,8 +286,14 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 		return
 	}
 	defer remote.Close()
-	dest := path.Join(s.SMB.Path, j.ID)
-	if err = remote.Share.MkdirAll(dest, 0750); err != nil {
+	dest := path.Join(s.SMB.Path, folderName(s.Templates["folder"], f, users, j.ID[len(j.ID)-8:]))
+	if s.SMB.Path != "" {
+		err = remote.Share.MkdirAll(s.SMB.Path, 0750)
+	}
+	if err == nil {
+		err = remote.Share.Mkdir(dest, 0750)
+	}
+	if err != nil {
 		update("failed", 0, "NAS目录创建失败："+SMBError(s.SMB, err))
 		return
 	}

@@ -111,7 +111,7 @@ type Settings struct {
 }
 
 func (a *App) Settings(reveal bool) (Settings, error) {
-	s := Settings{SMB: SMBConfig{Port: 445, Path: "WeeklyReport", Dialect: "3.1.1"}, Templates: map[string]string{"all_year": "全部人员-{year}.report.xlsx", "users_year": "选中{count}人-{year}.report.xlsx", "all_week": "全部人员-{weekly}.report.xlsx", "users_week": "{user}-{weeky}.report.xlsx", "custom": "周报-{start}-{end}.report.xlsx"}}
+	s := Settings{SMB: SMBConfig{Port: 445, Path: "WeeklyReport", Dialect: "3.1.1"}, Templates: map[string]string{"folder": "{user}-周报-{start}至{end}", "all_year": "全部人员-{year}.report.xlsx", "users_year": "选中{count}人-{year}.report.xlsx", "all_week": "全部人员-{weekly}.report.xlsx", "users_week": "{user}-{weeky}.report.xlsx", "custom": "周报-{start}-{end}.report.xlsx"}}
 	var row model.Setting
 	if err := a.DB.First(&row, "key = ?", "system").Error; err == nil {
 		if err = json.Unmarshal([]byte(row.Value), &s); err != nil {

@@ -17,6 +17,7 @@ import (
 )
 
 type App struct {
+	connect      shareConnector
 	DB           *gorm.DB
 	DataDir      string
 	Key          []byte
@@ -52,7 +53,7 @@ func New(db *gorm.DB, dir string) (*App, error) {
 	if len(key) != 32 {
 		return nil, errors.New("secret.key 必须为32字节")
 	}
-	return &App{Wake: make(chan struct{}, 1), DB: db, DataDir: dir, Key: key, SecureCookie: os.Getenv("COOKIE_SECURE") == "true", Attempts: map[string][]time.Time{}}, nil
+	return &App{connect: connectSMB, Wake: make(chan struct{}, 1), DB: db, DataDir: dir, Key: key, SecureCookie: os.Getenv("COOKIE_SECURE") == "true", Attempts: map[string][]time.Time{}}, nil
 }
 func (a *App) Audit(uid uint, action, detail string) {
 	a.DB.Create(&model.AuditLog{UserID: uid, Action: action, Detail: detail})

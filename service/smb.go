@@ -37,8 +37,25 @@ func ValidateSMB(c SMBConfig) error {
 	return nil
 }
 
+type shareConnector func(context.Context, SMBConfig) (remoteShare, error)
+
+type shareFiles interface {
+	MkdirAll(string, os.FileMode) error
+	Mkdir(string, os.FileMode) error
+	OpenFile(string, int, os.FileMode) (io.WriteCloser, error)
+	ReadFile(string) ([]byte, error)
+	Remove(string) error
+	Rename(string, string) error
+}
+
+type smbFiles struct{ *smb.Share }
+
+func (s smbFiles) OpenFile(name string, flags int, mode os.FileMode) (io.WriteCloser, error) {
+	return s.Share.OpenFile(name, flags, mode)
+}
+
 type remoteShare struct {
-	Share *smb.Share
+	Share shareFiles
 	Close func()
 }
 
@@ -89,7 +106,7 @@ func connectSMB(ctx context.Context, c SMBConfig) (result remoteShare, resultErr
 		return remoteShare{}, fmt.Errorf("无法打开共享: %w", err)
 	}
 	logger.Debug("打开SMB共享成功", "duration", time.Since(started))
-	return remoteShare{share, func() {
+	return remoteShare{smbFiles{share}, func() {
 		if err := share.Umount(); err != nil {
 			logger.Warn("卸载SMB共享失败", "error", SMBError(c, err))
 		}
@@ -135,7 +152,7 @@ func (a *App) TestSMB(c SMBConfig) (resultErr error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	stage = "connect"
-	r, err := connectSMB(ctx, c)
+	r, err := a.connect(ctx, c)
 	if err != nil {
 		return err
 	}
@@ -187,7 +204,7 @@ func (a *App) TestSMB(c SMBConfig) (resultErr error) {
 	slog.Debug("SMB测试文件写入成功，准备清理", "path", probe)
 	return nil
 }
-func upload(share *smb.Share, local, remote string) error {
+func upload(share shareFiles, local, remote string) error {
 	src, err := os.Open(local)
 	if err != nil {
 		return err

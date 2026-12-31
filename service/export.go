@@ -303,7 +303,7 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 	update("running", 50, "")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	remote, err := connectSMB(ctx, s.SMB)
+	remote, err := a.connect(ctx, s.SMB)
 	if err != nil {
 		update("failed", 0, "SMB3连接失败："+SMBError(s.SMB, err))
 		return

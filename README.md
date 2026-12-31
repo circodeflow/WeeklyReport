@@ -19,7 +19,7 @@ WeeklyReport 帮助团队按周记录进展和计划。员工可以按模板或�
 docker compose -f docker-compose.dev.yml up -d --build
 ```
 
-打开 <http://127.0.0.1:3001>。可用环境变量 `WEEKLYREPORT_DEV_PORT` 更换本机端口。开发环境使用独立项目 `weeklyreport-dev` 和独立数据卷，首次启动需要创建管理员。
+打开 <http://127.0.0.1:3001>，同一可信网络内也可通过 `http://服务器地址:3001` 访问。默认监听所有网卡，可用环境变量 `WEEKLYREPORT_DEV_HOST=127.0.0.1` 限制为仅本机访问，用 `WEEKLYREPORT_DEV_PORT` 更换本机端口。开发环境使用独立项目 `weeklyreport-dev` 和独立数据卷，首次启动需要创建管理员。
 
 ```bash
 # 查看日志

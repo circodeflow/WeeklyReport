@@ -22,6 +22,8 @@ type App struct {
 	Key          []byte
 	SecureCookie bool
 	ExportMu     sync.Mutex
+	ScheduleMu   sync.Mutex
+	Wake         chan struct{}
 	AuthMu       sync.Mutex
 	Attempts     map[string][]time.Time
 	ExportWG     sync.WaitGroup
@@ -50,7 +52,7 @@ func New(db *gorm.DB, dir string) (*App, error) {
 	if len(key) != 32 {
 		return nil, errors.New("secret.key 必须为32字节")
 	}
-	return &App{DB: db, DataDir: dir, Key: key, SecureCookie: os.Getenv("COOKIE_SECURE") == "true", Attempts: map[string][]time.Time{}}, nil
+	return &App{Wake: make(chan struct{}, 1), DB: db, DataDir: dir, Key: key, SecureCookie: os.Getenv("COOKIE_SECURE") == "true", Attempts: map[string][]time.Time{}}, nil
 }
 func (a *App) Audit(uid uint, action, detail string) {
 	a.DB.Create(&model.AuditLog{UserID: uid, Action: action, Detail: detail})

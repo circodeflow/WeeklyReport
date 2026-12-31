@@ -41,6 +41,8 @@ func main() {
 		log.Fatal(err)
 	}
 	defer app.ExportWG.Wait()
+	stopSchedules := app.StartSchedules()
+	defer stopSchedules()
 	web, _ := fs.Sub(assets, "web/dist")
 	address := os.Getenv("LISTEN_ADDR")
 	if address == "" {

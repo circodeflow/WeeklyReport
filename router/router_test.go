@@ -250,3 +250,24 @@ func TestSettingsBackupAndOrigin(t *testing.T) {
 		t.Fatal("cross origin allowed")
 	}
 }
+
+func TestSchedulePermissions(t *testing.T) {
+	_, h := fixture(t)
+	admin := account(t, h, "/api/setup", "admin")
+	staff := account(t, h, "/api/auth/register", "staff")
+	const base = "/api/admin/export-schedules"
+	for _, path := range []string{"", "/preview", "/1/run", "/1/retry/test"} {
+		if w := request(t, h, &staff, "POST", base+path, nil); w.Code != 403 {
+			t.Fatal(path, w.Code)
+		}
+	}
+	if w := request(t, h, &staff, "GET", base, nil); w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+	r := model.ExportRules{Name: "导出", Days: []int{1}, At: "10:00", Weeks: 1, Scope: "all", Format: "xlsx", Split: "merged"}
+	for _, step := range []struct{ method, path string }{{"POST", "/preview"}, {"POST", ""}, {"PUT", "/1"}, {"GET", ""}, {"POST", "/1/run"}, {"GET", "/1/history"}, {"DELETE", "/1"}} {
+		if w := request(t, h, &admin, step.method, base+step.path, r); w.Code != 200 {
+			t.Fatal(step, w.Code, w.Body.String())
+		}
+	}
+}

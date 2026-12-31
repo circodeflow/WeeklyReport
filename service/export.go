@@ -13,6 +13,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -267,14 +268,36 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 		update("failed", 0, "读取周报失败："+err.Error())
 		return
 	}
-	users, err := a.ExportUsers(f)
+	var files []string
+	var dest string
+	batch := j.ID[len(j.ID)-8:]
+	if j.Attempt > 0 {
+		batch = common.RandomToken()[:8]
+	}
+	if j.ScheduleID != 0 {
+		var b scheduledBatch
+		if err = json.Unmarshal([]byte(j.Snapshot), &b); err == nil {
+			rows = slices.DeleteFunc(rows, func(r model.Report) bool { return r.ID > b.MaxID })
+			dest = b.destination(s.SMB.Path, batch)
+			files, err = buildScheduled(dir, j, b, rows)
+		}
+	} else {
+		users, e := a.ExportUsers(f)
+		if e != nil {
+			update("failed", 0, "读取人员失败："+e.Error())
+			return
+		}
+		name := Filename(s.Templates[f.Kind], f, users, rows)
+		dest = path.Join(s.SMB.Path, folderName(s.Templates["folder"], f, users, batch))
+		files = []string{name, "reports.jsonl", "manifest.json"}
+		err = BuildBundle(dir, name, j.ID, f, users, rows)
+	}
 	if err != nil {
-		update("failed", 0, "读取人员失败："+err.Error())
+		update("failed", 0, err.Error())
 		return
 	}
-	name := Filename(s.Templates[f.Kind], f, users, rows)
-	if err = BuildBundle(dir, name, j.ID, f, users, rows); err != nil {
-		update("failed", 0, err.Error())
+	if s.SMB.Host == "" || s.SMB.Share == "" {
+		update("failed", 0, "请先配置 NAS")
 		return
 	}
 	update("running", 50, "")
@@ -286,9 +309,8 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 		return
 	}
 	defer remote.Close()
-	dest := path.Join(s.SMB.Path, folderName(s.Templates["folder"], f, users, j.ID[len(j.ID)-8:]))
-	if s.SMB.Path != "" {
-		err = remote.Share.MkdirAll(s.SMB.Path, 0750)
+	if parent := path.Dir(dest); parent != "." {
+		err = remote.Share.MkdirAll(parent, 0750)
 	}
 	if err == nil {
 		err = remote.Share.Mkdir(dest, 0750)
@@ -298,17 +320,32 @@ func (a *App) runExport(j model.ExportJob, f Filter, s Settings) {
 		return
 	}
 	a.DB.Model(&model.ExportJob{}).Where("id = ?", j.ID).Update("path", path.Join(s.SMB.Share, dest))
-	for i, file := range []string{name, "reports.jsonl", "manifest.json"} {
+	for i, file := range files {
 		slog.Debug("上传导出文件", "job_id", j.ID, "remote_path", path.Join(dest, file))
 		if err = upload(remote.Share, filepath.Join(dir, file), path.Join(dest, file)); err != nil {
 			update("failed", 0, "文件写入NAS失败："+SMBError(s.SMB, err))
 			return
 		}
-		update("running", 65+i*15, "")
+		update("running", 50+45*(i+1)/len(files), "")
 	}
 	update("completed", 100, "")
 }
 func BuildBundle(dir, name, id string, f Filter, users []model.User, rows []model.Report) error {
+	if err := writeGroup(dir, name, "reports.jsonl", id, f, users, rows); err != nil {
+		return err
+	}
+	return writeManifest(dir, id, f, users, rows, []string{name, "reports.jsonl"}, nil)
+}
+func writeGroup(dir, name, lines, id string, f Filter, users []model.User, rows []model.Report) error {
+	if lines != "" {
+		if err := writeLines(dir, lines, rows); err != nil {
+			return err
+		}
+	}
+	if name == "" {
+		return nil
+	}
+	var err error
 	book := excelize.NewFile()
 	defer book.Close()
 	book.SetSheetName("Sheet1", "汇总")
@@ -323,18 +360,12 @@ func BuildBundle(dir, name, id string, f Filter, users []model.User, rows []mode
 	}
 	header := []any{"周报ID", "用户ID", "填写人", "所属部门", "ISO年度", "ISO周次", "周开始", "周结束", "本周进展", "下周计划", "提交时间"}
 	book.SetSheetRow("周报明细", "A1", &header)
-	jsonFile, err := os.OpenFile(filepath.Join(dir, "reports.jsonl"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err != nil {
-		return err
-	}
-	enc := json.NewEncoder(jsonFile)
 	tableRow := 1
 	seen := map[string]bool{}
 	for i, r := range rows {
 		if r.Tables != nil {
 			if tableRow == 1 {
 				if _, err = book.NewSheet("模板明细"); err != nil {
-					jsonFile.Close()
 					return err
 				}
 			}
@@ -349,7 +380,6 @@ func BuildBundle(dir, name, id string, f Filter, users []model.User, rows []mode
 						line = append(line, excelText(v))
 					}
 					if err = book.SetSheetRow("模板明细", fmt.Sprintf("A%d", tableRow), &line); err != nil {
-						jsonFile.Close()
 						return err
 					}
 					tableRow++
@@ -360,21 +390,9 @@ func BuildBundle(dir, name, id string, f Filter, users []model.User, rows []mode
 		row := []any{r.ID, r.UserID, r.Name, r.Department, r.Year, r.Week, r.WeekStart, r.WeekEnd, excelText(r.Progress), excelText(r.NextPlan), r.SubmittedAt.In(common.Location).Format(time.RFC3339)}
 		cell, _ := excelize.CoordinatesToCellName(1, i+2)
 		if err = book.SetSheetRow("周报明细", cell, &row); err != nil {
-			jsonFile.Close()
-			return err
-		}
-		b, _ := json.Marshal(r)
-		var obj map[string]any
-		json.Unmarshal(b, &obj)
-		obj["schema_version"] = 1
-		if err = enc.Encode(obj); err != nil {
-			jsonFile.Close()
 			return err
 		}
 		seen[fmt.Sprintf("%d:%s", r.UserID, r.WeekStart)] = true
-	}
-	if err = jsonFile.Close(); err != nil {
-		return err
 	}
 	statusHeader := []any{"用户ID", "姓名", "部门", "ISO年度", "ISO周次", "周开始", "提交状态"}
 	book.SetSheetRow("提交情况", "A1", &statusHeader)
@@ -423,9 +441,15 @@ func BuildBundle(dir, name, id string, f Filter, users []model.User, rows []mode
 	if err = book.SaveAs(filepath.Join(dir, name)); err != nil {
 		return err
 	}
+	return nil
+}
+func writeManifest(dir, id string, f Filter, users []model.User, rows []model.Report, names []string, extra map[string]any) error {
 	manifest := map[string]any{"schema_version": 1, "export_id": id, "generated_at": time.Now().In(common.Location).Format(time.RFC3339), "timezone": "Asia/Shanghai", "filter": f, "users": len(users), "records": len(rows), "deduplication_key": []string{"user_id", "week_start"}}
 	files := []map[string]any{}
-	for _, filename := range []string{name, "reports.jsonl"} {
+	for k, v := range extra {
+		manifest[k] = v
+	}
+	for _, filename := range names {
 		b, e := os.ReadFile(filepath.Join(dir, filename))
 		if e != nil {
 			return e

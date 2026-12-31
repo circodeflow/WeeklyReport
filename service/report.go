@@ -56,6 +56,12 @@ func (a *App) Submit(u model.User, start, department, progress, plan string, tab
 		}
 		return tx.Create(&r).Error
 	})
+	if err == nil {
+		select {
+		case a.Wake <- struct{}{}:
+		default:
+		}
+	}
 	return r, err
 }
 

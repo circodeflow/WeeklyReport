@@ -44,6 +44,14 @@ type Setting struct {
 	Value string
 }
 type ExportJob struct {
+	ScheduleID uint    `json:"schedule_id" gorm:"index"`
+	Trigger    string  `json:"trigger"`
+	Slot       *string `json:"-" gorm:"uniqueIndex"`
+	Snapshot   string  `json:"-"`
+	Attempt    int     `json:"attempt"`
+	Due        int64   `json:"due"`
+	Version    int     `json:"version"`
+
 	ID        string    `json:"id" gorm:"primaryKey"`
 	UserID    uint      `json:"user_id"`
 	Status    string    `json:"status"`
@@ -76,7 +84,7 @@ func Open(path string) (*gorm.DB, error) {
 		return nil, err
 	}
 	sql.SetMaxOpenConns(1)
-	if err = db.AutoMigrate(&ReportTemplate{}, &User{}, &Session{}, &Report{}, &Setting{}, &ExportJob{}, &AuditLog{}, &Department{}); err != nil {
+	if err = db.AutoMigrate(&ReportTemplate{}, &User{}, &Session{}, &Report{}, &Setting{}, &ExportJob{}, &ExportSchedule{}, &AuditLog{}, &Department{}); err != nil {
 		return nil, fmt.Errorf("初始化数据库失败: %w", err)
 	}
 	if err = migrateDepartments(db); err != nil {

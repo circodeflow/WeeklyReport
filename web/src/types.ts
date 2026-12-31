@@ -5,5 +5,5 @@ export interface Stats {week:Week;users:User[];reports:Report[];total:number;sub
 export interface SMB {host:string;port:number;share:string;domain:string;username:string;password?:string;path:string;dialect:string;has_password?:boolean}
 export interface Settings {reports_visible_to_members:boolean;smb:SMB;templates:Record<string,string>}
 export interface Filter {kind:string;year?:number;start?:string;end?:string;user_ids?:number[];department?:string;search?:string}
-export interface Job {id:string;status:string;progress:number;count:number;path:string;error:string;created_at:string}
+export interface Job {schedule_id:number;trigger:string;attempt:number;version:number;updated_at:string;id:string;status:string;progress:number;count:number;path:string;error:string;created_at:string}
 export interface Preview {filter:Filter;users:number;reports:number;filename:string;folder:string;path:string}

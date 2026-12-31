@@ -14,13 +14,19 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  backend:
     if: ${{ !github.event.deleted }}
+    uses: ./.github/workflows/backend.yml
+    with:
+      ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+
+  publish:
+    needs: backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          ref: ${{ needs.backend.outputs.sha }}
           persist-credentials: false
 
       - uses: docker/setup-buildx-action@v4

@@ -28,6 +28,25 @@ docker compose -f docker-compose.dev.yml logs -f
 docker compose -f docker-compose.dev.yml down
 ```
 
+## 后端测试与提交检查
+
+本地需要 Go 1.25 或更高版本、支持 CGO 的 C 编译器、Git、Make、awk 和 tar。
+每个新克隆执行一次 `make install-hooks`，将当前仓库的 `core.hooksPath` 设为 `.githooks`。如果已有自定义钩子，请先合并配置。
+
+| 命令 | 用途 |
+| --- | --- |
+| `make test-backend` | 运行 Go 测试，不复用测试结果 |
+| `make check-backend` | 运行测试并检查语句覆盖率 |
+| `make coverage` | 生成 coverage.out 和可在浏览器打开的 coverage.html |
+| `make test-race` | 运行 Go 并发竞争检测 |
+| `make test` | 执行后端检查并构建前端，需要 Bun 和前端依赖 |
+
+后端测试通过 `backendtest` 构建标签使用内存静态资源，不需要先构建前端。正式构建仍嵌入 `web/dist`。测试使用临时 SQLite 和本地模拟共享目录，不需要 NAS 账号。
+
+提交前检查暂存区，推送前检查每个待推送分支或标签指向的代码快照，相同快照只检查一次，删除引用跳过。两者均在临时目录执行 `make check-backend`。测试失败、全局覆盖率低于 85% 或业务包低于 80% 会阻止操作。入口包计入全局，不单设门槛。跨包调用按代码块合并，以最后的汇总表为准。
+
+GitHub Actions 在分支推送和拉取请求时复查，并发检测通过后才算成功。标签推送和手动发布会对目标版本执行相同检查，Docker Hub 只发布通过检查的提交。可在工作流摘要查看分包覆盖率，下载 backend-coverage 获取详细报告。GitHub 收到推送后才运行工作流，若要强制限制合并，请在分支规则中将后端测试设为必需检查。
+
 ## 用 Docker Compose 部署
 
 准备一台安装了 Docker 和 Compose v2 的 Linux/amd64 主机。只需下载 [docker-compose.yml](docker-compose.yml)，无需克隆仓库或本地编译。应用内置 SQLite，未配置 NAS 也能填报和浏览。

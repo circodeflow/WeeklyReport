@@ -1,0 +1,54 @@
+name: Backend tests
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+    outputs:
+      sha:
+        description: Tested commit
+        value: ${{ jobs.test.outputs.sha }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    env:
+      CGO_ENABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Check backend coverage
+        run: make check-backend
+      - name: Summarize coverage
+        if: always() && hashFiles('coverage.out') != ''
+        run: |
+          echo '### Backend coverage' >> "$GITHUB_STEP_SUMMARY"
+          awk -f scripts/coverage.awk coverage.out | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          go tool cover -html=coverage.out -o coverage.html
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('coverage.out') != ''
+        with:
+          name: backend-coverage
+          path: |
+            coverage.out
+            coverage.html
+      - name: Detect data races
+        run: make test-race

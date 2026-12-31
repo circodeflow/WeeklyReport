@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+# Export the exact Git tree, including staged changes, without touching the checkout.
+git archive --format=tar "$1" > "$tmp/tree.tar"
+tar -xf "$tmp/tree.tar" -C "$tmp"
+cd "$tmp"
+GOWORK=off make check-backend
